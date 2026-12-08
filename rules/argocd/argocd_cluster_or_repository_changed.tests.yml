@@ -1,0 +1,73 @@
+# Events modelled on Argo CD API server grpc request log lines after k8s-log-router (parse: json); field names unverified against a live log line.
+- name: cluster create fires
+  expected: true
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'cluster.ClusterService'
+    grpc.method: 'Create'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: repository delete fires
+  expected: true
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'repository.RepositoryService'
+    grpc.method: 'DeleteRepository'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: cluster list does not fire
+  expected: false
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'cluster.ClusterService'
+    grpc.method: 'List'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: rejected create does not fire
+  expected: false
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'warning'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'PermissionDenied'
+    grpc.service: 'cluster.ClusterService'
+    grpc.method: 'Create'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1

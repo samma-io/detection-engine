@@ -1,0 +1,41 @@
+# sigma-go Config for the argocd lane.
+#
+# Records are Argo CD component logs written as JSON (--logformat json), one
+# per NATS message on samma.logs.svc.argocd in stream SIEM_SERVICES. They come
+# from the argocd-server, argocd-application-controller and argocd-repo-server
+# pods labelled samma.io/detection: argocd, through a node log shipper and
+# samma-io/k8s-log-router (parse: json), which merges the JSON fields to the
+# top level and adds source, feed (k8s), event_time, k8s.{namespace,pod,
+# container,node} and search_text. There is no S3 producer for this lane.
+#
+# UNVERIFIED: these field names come from Argo CD's documented log format and
+# the grpc-ecosystem logrus middleware it uses, NOT from a live log line. Check
+# them against real records from the cluster before the lane is switched on.
+# Expected fields:
+#   level, msg, time          logrus basics (info, warning, error)
+#   system                    "grpc" on API server request lines
+#   grpc.service              e.g. session.SessionService,
+#                             application.ApplicationService,
+#                             cluster.ClusterService,
+#                             repository.RepositoryService,
+#                             repocreds.RepoCredsService,
+#                             project.ProjectService
+#   grpc.method               e.g. Create, Update, Delete, Sync
+#   grpc.code                 OK, PermissionDenied, Unauthenticated, ...
+#   grpc.request.content      the request body as JSON text (needs request
+#                             payload logging; if absent the rules that match
+#                             on it never fire)
+#   application, user, repo, error   present on some controller/repo-server lines
+#
+# Argo CD's audit trail proper is Kubernetes Events (ResourceCreated, ...), not
+# log lines; this lane sees the API server's request log only.
+#
+# Status: experimental.
+title: argocd
+logsources:
+  argocd_logs:
+    product: argocd
+    service: logs
+    index: argocd
+defaultindex: argocd
+fieldmappings: {}

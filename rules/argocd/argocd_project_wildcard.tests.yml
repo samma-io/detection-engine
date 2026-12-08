@@ -1,0 +1,58 @@
+# Events modelled on Argo CD API server grpc request log lines after k8s-log-router (parse: json); field names unverified against a live log line.
+- name: wildcard destination fires
+  expected: true
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'project.ProjectService'
+    grpc.method: 'Update'
+    grpc.request.content: '{"project":{"spec":{"destinations":[{"server":"*","namespace":"*"}]}}}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: wildcard source fires
+  expected: true
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'project.ProjectService'
+    grpc.method: 'Create'
+    grpc.request.content: '{"project":{"spec":{"sourceRepos":["*"]}}}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: pinned source does not fire
+  expected: false
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'project.ProjectService'
+    grpc.method: 'Update'
+    grpc.request.content: '{"project":{"spec":{"sourceRepos":["https://git.example.com/org/app.git"]}}}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1

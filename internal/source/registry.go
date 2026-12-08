@@ -106,6 +106,11 @@ var registry = map[string]Source{
 	"trivy":      {Name: "trivy", ConfigFile: "sigma-config.yml"},
 	"gatekeeper": {Name: "gatekeeper", ConfigFile: "sigma-config.yml"},
 	"openappsec": {Name: "openappsec", ConfigFile: "sigma-config.yml"},
+
+	// argocd is Argo CD component logs (JSON, from argocd-server and friends)
+	// from labelled pods, one record per message on samma.logs.svc.argocd in
+	// stream SIEM_SERVICES (k8s-log-router, parse: json).
+	"argocd": {Name: "argocd", ConfigFile: "sigma-config.yml"},
 }
 
 // Lookup resolves a source name, naming every valid one when it fails.

@@ -1,0 +1,56 @@
+# Events modelled on Argo CD API server grpc request log lines after k8s-log-router (parse: json); field names unverified against a live log line.
+- name: delete fires
+  expected: true
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'application.ApplicationService'
+    grpc.method: 'Delete'
+    grpc.request.content: '{"name":"example-app","cascade":true}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: rejected delete does not fire
+  expected: false
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'warning'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'PermissionDenied'
+    grpc.service: 'application.ApplicationService'
+    grpc.method: 'Delete'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: get does not fire
+  expected: false
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'application.ApplicationService'
+    grpc.method: 'Get'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1

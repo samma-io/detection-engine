@@ -1,6 +1,6 @@
 # Detection rules
 
-**142 rules across 19 log sources.**
+**148 rules across 20 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -51,6 +51,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | Log source | 🔴 critical | 🟠 high | 🟡 medium | 🔵 low | ⚪ informational | **Total** |
 |---|---:|---:|---:|---:|---:|---:|
 | [`alb`](#alb) | – | 1 | – | – | – | **1** |
+| [`argocd`](#argocd) | – | 3 | 3 | – | – | **6** |
 | [`aws`](#aws) | 1 | 22 | 12 | 12 | – | **47** |
 | [`cloudflare`](#cloudflare) | – | 1 | 1 | – | – | **2** |
 | [`dns`](#dns) | – | – | 2 | – | – | **2** |
@@ -69,7 +70,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`trivy`](#trivy) | – | 2 | 2 | – | – | **4** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **57** | **46** | **26** | **0** | **142** |
+| **Total** | **13** | **60** | **49** | **26** | **0** | **148** |
 
 ---
 
@@ -90,6 +91,106 @@ A client completed a TLS handshake with a load balancer using TLSv1, TLSv1.1, SS
 - A deliberate exception for a legacy partner integration. If one exists it should be a listener with its own policy and its own documented owner, and that elb name belongs in a filter here rather than in this note.
 
 **ATT&CK** attack.credential_access, attack.t1040
+
+---
+
+## argocd
+
+### 🟠 high — Argo CD Admin Login
+
+`93e2a1db-28f0-4d18-8d91-71a745f2c8a5` · [`rules/argocd/argocd_admin_login.yml`](../rules/argocd/argocd_admin_login.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+Someone created an Argo CD session as the built-in admin account. The admin account should be disabled in favour of SSO; a login here is either a break-glass use or a stolen initial password. Field names are from Argo CD's documented log format and unverified against a live log line.
+
+**Fires when** `grpc.service` is `session.SessionService` and `grpc.method` is `Create` and `grpc.code` is `OK` and `grpc.request.content` contains `"username":"admin"`
+
+**Likely false positives**
+
+- Break-glass administration.
+
+**ATT&CK** attack.initial_access, attack.t1078
+
+### 🟠 high — Argo CD Cluster or Repository Changed
+
+`6abb6334-be56-4463-93d5-4f6fbff7f155` · [`rules/argocd/argocd_cluster_or_repository_changed.yml`](../rules/argocd/argocd_cluster_or_repository_changed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+A cluster or repository (or repository credential template) was created, updated or deleted through the Argo CD API. A new cluster hands Argo CD credentials to another environment; a new repository is a new source of manifests. Field names are from Argo CD's documented log format and unverified against a live log line.
+
+**Fires when** ((`grpc.service` is `cluster.ClusterService` and `grpc.method` is one of `Create`, `Update`, `Delete`) **or** (`grpc.service` is one of `repository.RepositoryService`, `repocreds.RepoCredsService` and `grpc.method` starts with any of `Create`, `Update`, `Delete`)) **and** `grpc.code` is `OK`
+
+**Likely false positives**
+
+- Planned onboarding of a cluster or repository.
+
+**ATT&CK** attack.persistence, attack.credential_access, attack.t1098
+
+### 🟠 high — Argo CD Project With Wildcard Source or Destination
+
+`274abe7e-4c77-49ce-b88b-0d235e5b7f9b` · [`rules/argocd/argocd_project_wildcard.yml`](../rules/argocd/argocd_project_wildcard.yml) · 3 tests (2 firing)
+
+> **Status: experimental.**
+
+An AppProject was created or updated with a wildcard source repository or destination server or namespace. A project with * lets its applications deploy anything anywhere, which defeats the project boundary. Field names are from Argo CD's documented log format and unverified against a live log line.
+
+**Fires when** (`grpc.service` is `project.ProjectService` and `grpc.method` is one of `Create`, `Update` and `grpc.code` is `OK`) **and** `grpc.request.content` matches the regular expression any of `"(server|namespace)"\s*:\s*"\*"`, `"sourceRepos"\s*:\s*\[[^\]]*"\*"`
+
+**Likely false positives**
+
+- The default project, and projects deliberately left open.
+
+**ATT&CK** attack.privilege_escalation, attack.t1098
+
+### 🟡 medium — Argo CD Application Deleted
+
+`0a7ccf5a-9093-4914-b5bf-c968b10e2710` · [`rules/argocd/argocd_application_deleted.yml`](../rules/argocd/argocd_application_deleted.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+An application was deleted through the Argo CD API. With the resources finalizer (cascade) this also deletes every resource the application deployed. Field names are from Argo CD's documented log format and unverified against a live log line.
+
+**Fires when** `grpc.service` is `application.ApplicationService` and `grpc.method` is `Delete` and `grpc.code` is `OK`
+
+**Likely false positives**
+
+- Decommissioning an application.
+
+**ATT&CK** attack.impact, attack.t1485
+
+### 🟡 medium — Argo CD Forced or Pruning Sync
+
+`67ec246e-7849-46fa-8319-986c4bcf4f6d` · [`rules/argocd/argocd_sync_forced_or_pruned.yml`](../rules/argocd/argocd_sync_forced_or_pruned.yml) · 3 tests (2 firing)
+
+> **Status: experimental.**
+
+A sync was started with force or prune set. Force replaces resources, prune deletes cluster resources that are no longer in git; either run by hand outside the normal automated flow can remove live workloads. Field names are from Argo CD's documented log format and unverified against a live log line.
+
+**Fires when** (`grpc.service` is `application.ApplicationService` and `grpc.method` is `Sync` and `grpc.code` is `OK`) **and** `grpc.request.content` contains any of `"prune":true`, `"force":true`
+
+**Likely false positives**
+
+- Operators cleaning up after a refactor.
+
+**ATT&CK** attack.impact, attack.t1485
+
+### 🟡 medium — Argo CD Permission Denied
+
+`07d31174-03ee-4658-8c82-9ec514a30b0e` · [`rules/argocd/argocd_permission_denied.yml`](../rules/argocd/argocd_permission_denied.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+An Argo CD API call was rejected by RBAC. One is a user trying something their role does not allow; a run of them from one account is probing. Field names are from Argo CD's documented log format and unverified against a live log line.
+
+**Fires when** `system` is `grpc` and `grpc.code` is `PermissionDenied`
+
+**Likely false positives**
+
+- A user with a read-only role clicking a button.
+
+**ATT&CK** attack.discovery, attack.t1087
 
 ---
 

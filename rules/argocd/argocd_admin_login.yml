@@ -1,0 +1,22 @@
+title: Argo CD Admin Login
+id: 93e2a1db-28f0-4d18-8d91-71a745f2c8a5
+status: experimental
+description: Someone created an Argo CD session as the built-in admin account. The admin account should be disabled in favour of SSO; a login here is either a break-glass use or a stolen initial password.
+  Field names are from Argo CD's documented log format and unverified against a live log line.
+author: samma-io
+level: high
+tags:
+- attack.initial_access
+- attack.t1078
+logsource:
+  product: argocd
+  service: logs
+detection:
+  selection:
+    grpc.service: session.SessionService
+    grpc.method: Create
+    grpc.code: OK
+    grpc.request.content|contains: '"username":"admin"'
+  condition: selection
+falsepositives:
+- Break-glass administration.
