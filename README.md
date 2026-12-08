@@ -66,10 +66,9 @@ events), `scanner` (Samma scanner findings), `wazuh` (Wazuh alerts) and `osquery
 
 ## Artifacts
 
-One artifact: the image, `ghcr.io/samma-io/detection-engine:<tag>`
-(linux/amd64). Nothing is released or published by CI; we build and push it
-ourselves, and the tag is whatever the builder passes -- by convention the
-repo's short git sha, with no `v` prefix:
+Two artifacts. The image, `ghcr.io/samma-io/detection-engine:<tag>`
+(linux/amd64), which CI pushes for every commit on `main`; the tag is the
+repo's short git sha, with no `v` prefix. Builds by hand take any tag:
 
 ```bash
 make image push                                   # ghcr.io/samma-io/detection-engine:$(git rev-parse --short HEAD)
@@ -77,6 +76,9 @@ make image push IMAGE=ghcr.io/acme/detection-engine TAG=3c0118b
 ```
 
 aws-siem's `hack/build-images.sh` does exactly this for every service repo.
+
+The second artifact is a signed rule bundle per lane, published to samma.io when
+a `rules-<version>` tag is pushed. See [docs/PUBLISH-RULES.md](docs/PUBLISH-RULES.md).
 
 **Rules ship in one of two ways:**
 

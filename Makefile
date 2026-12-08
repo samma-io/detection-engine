@@ -22,7 +22,7 @@ GO_RUN = docker run --rm \
   $(GO_IMAGE)
 
 .PHONY: all fmt fmt-check vet test test-race rulecheck lint build image push scrub \
-        docs docs-check local-up local-down local-seed local-run local-verify
+        docs docs-check publish-rules-test local-up local-down local-seed local-run local-verify
 
 # The default gate. Run this before opening a PR.
 all: fmt-check vet test
@@ -76,6 +76,10 @@ image:
 ## Push $(IMAGE):$(TAG). Needs a `docker login ghcr.io` with write:packages.
 push:
 	docker push $(IMAGE):$(TAG)
+
+## Offline test of hack/publish-rules.sh (fake samma.io on localhost, throwaway key).
+publish-rules-test:
+	./hack/test-publish-rules.sh
 
 ## Both scrub gates that CI runs on every push.
 scrub:
