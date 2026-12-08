@@ -131,7 +131,10 @@ type Limits struct {
 type Processor struct {
 	Source  source.Source
 	Objects ObjectStore
+	// Rules is a fixed ruleset. Active, when set, takes precedence and lets
+	// the ruleset be swapped at runtime.
 	Rules   *rules.Set
+	Active  *rules.Active
 	NewSink func() AlertSink
 	Limits  Limits
 	Now     func() time.Time
@@ -292,6 +295,12 @@ func (p *Processor) inline(ctx context.Context, msg Message) Disposition {
 func (p *Processor) evaluate(ctx context.Context, log *slog.Logger, msg Message,
 	obj decode.ObjectRef, body io.Reader, size int64, start time.Time) Disposition {
 	sink := p.NewSink() // fresh per object, so a previous object's batch cannot leak in
+	// One ruleset per object: a swap mid-object must not match half of it
+	// against each set.
+	set := p.Rules
+	if p.Active != nil {
+		set = p.Active.Set()
+	}
 	var (
 		good, bad, matched int
 		ruleErrs           int
@@ -307,7 +316,7 @@ func (p *Processor) evaluate(ctx context.Context, log *slog.Logger, msg Message,
 			// sigma-go's field lookup is a single flat map index and a rule
 			// written userIdentity.type cannot otherwise see a nested object.
 			// The event itself goes into the alert unchanged.
-			ms, rerrs, err := p.Rules.Match(ctx, decode.MatchView(event))
+			ms, rerrs, err := set.Match(ctx, decode.MatchView(event))
 			if err != nil {
 				fatal = err
 				return err

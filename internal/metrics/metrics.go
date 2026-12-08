@@ -29,6 +29,18 @@ var (
 		Help: "Compiled rules currently loaded, by severity level.",
 	}, []string{"level"})
 
+	// RulesetInfo is always 1 for the one active version; the label carries it.
+	// It is Reset on every swap, so exactly one series exists at a time.
+	RulesetInfo = prometheus.NewGaugeVec(prometheus.GaugeOpts{
+		Name: "detection_ruleset_info",
+		Help: "Always 1; the version label is the hash of the active ruleset's files.",
+	}, []string{"version"})
+
+	RulesetReloads = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "detection_ruleset_reloads_total",
+		Help: "Runtime ruleset reload attempts by result: swapped, unchanged, failed. A failed reload leaves the previous ruleset active.",
+	}, []string{"result"})
+
 	// --- queue -----------------------------------------------------------
 
 	MessagesReceived = prometheus.NewCounter(prometheus.CounterOpts{
@@ -162,7 +174,7 @@ var (
 // TestMetrics_EveryCollectorIsRegistered enforces it.
 func collectors() []prometheus.Collector {
 	return []prometheus.Collector{
-		RulesLoaded, MessagesReceived, MessageDisposition, ReceiveCount, TestEvents,
+		RulesLoaded, RulesetInfo, RulesetReloads, MessagesReceived, MessageDisposition, ReceiveCount, TestEvents,
 		DeleteErrors, VisibilityExtensions, VisibilityErrors,
 		ObjectsProcessed, ObjectBytes, ObjectDuration, Events, EventsUndecodable,
 		Matches, RuleErrors, AlertsPublished, AlertsOversize, AlertsRejected, PublishErrors,

@@ -192,6 +192,20 @@ plays the role of the DLQ. See aws-siem `docs/contracts/detection-alert-v1.md`. 
 load) - `/metrics` Prometheus - `/rules` the loaded ruleset, which answers "is
 this task running what is in git?" without a redeploy.
 
+### Reloading rules at runtime
+
+`kill -HUP <engine pid>` re-reads the rules from the configured
+`ENGINE_RULES_DIR` / `ENGINE_RULES_BUCKET` and swaps them in without a restart.
+There is no network endpoint for this. The new set is fully compiled first
+(every rule must compile; an empty set is refused, as at start) and then
+swapped atomically; each object is matched against one ruleset. Any failure
+keeps the previous ruleset active, logs the reason and increments
+`detection_ruleset_reloads_total{result="failed"}`. The active version is a
+short hash over the sorted rule file names and contents: it is in the
+`ruleset active` / `ruleset swapped` log lines, in
+`detection_ruleset_info{version}` and in `/rules`. Fetching and verifying new
+bundles is not the engine's job.
+
 ## Rules
 
 ```
