@@ -1,0 +1,13 @@
+# Events follow cert-manager's documented JSON log format after k8s-log-router (parse: json), with names and addresses replaced. Not yet checked against a live log line.
+- name: order marked failed fires
+  expected: true
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.orders", "level": "error", "msg": "failed to create Order resource due to bad request, marking Order as failed", "resource_kind": "Order", "resource_name": "web-tls-1-123456", "resource_namespace": "web", "err": "400 urn:ietf:params:acme:error:malformed: invalid domain", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "failed to create Order resource due to bad request, marking Order as failed"}
+- name: issue failure fires
+  expected: true
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.certificaterequests-issuer-ca", "level": "error", "msg": "failed to issue certificate", "resource_kind": "CertificateRequest", "resource_name": "web-tls-1", "resource_namespace": "web", "err": "signing failed", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "failed to issue certificate"}
+- name: normal issuance info line does not fire
+  expected: false
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.certificates-trigger", "level": "info", "msg": "Certificate must be re-issued", "resource_kind": "Certificate", "resource_name": "web-tls", "resource_namespace": "web", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "Certificate must be re-issued"}
+- name: error line about something else does not fire
+  expected: false
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.orders", "level": "error", "msg": "failed to update status", "resource_kind": "Order", "resource_name": "web-tls-1-123456", "err": "conflict", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "failed to update status"}

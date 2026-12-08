@@ -1,0 +1,13 @@
+# Events follow cert-manager's documented JSON log format after k8s-log-router (parse: json), with names and addresses replaced. Not yet checked against a live log line.
+- name: unauthorized challenge fires
+  expected: true
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.challenges", "level": "error", "msg": "error accepting challenge", "resource_kind": "Challenge", "resource_name": "web-tls-1-123456-0", "dnsName": "www.example.com", "type": "HTTP-01", "err": "urn:ietf:params:acme:error:unauthorized: Invalid response from http://www.example.com/.well-known/acme-challenge/token", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "error accepting challenge"}
+- name: connection refused fires
+  expected: true
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.challenges", "level": "error", "msg": "error accepting challenge", "resource_kind": "Challenge", "resource_name": "web-tls-1-123456-0", "dnsName": "www.example.com", "type": "HTTP-01", "err": "dial tcp 192.0.2.10:80: connect: connection refused", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "error accepting challenge"}
+- name: propagation check retry does not fire
+  expected: false
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.challenges", "level": "error", "msg": "propagation check failed", "resource_kind": "Challenge", "resource_name": "web-tls-1-123456-0", "dnsName": "www.example.com", "type": "DNS-01", "err": "DNS record for \"www.example.com\" not yet propagated", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "propagation check failed"}
+- name: same error text from another logger does not fire
+  expected: false
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.issuers", "level": "error", "msg": "something else", "err": "connection refused", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "something else"}

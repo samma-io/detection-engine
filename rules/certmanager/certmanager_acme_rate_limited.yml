@@ -1,0 +1,23 @@
+title: cert-manager ACME Rate Limited
+id: 942a5387-7b85-472a-95b6-718ab6e2ce30
+status: experimental
+description: "The ACME server refused a request because a rate limit was hit (too many certificates, failed validations or orders). Issuance and renewals for the affected names are blocked until the limit window passes, so certificates can expire unnoticed."
+author: samma-io
+level: high
+tags:
+- attack.impact
+- attack.t1499
+logsource:
+  product: certmanager
+  service: logs
+detection:
+  selection:
+    level: error
+    err|contains:
+    - urn:ietf:params:acme:error:rateLimited
+    - too many certificates already issued
+    - too many failed authorizations
+    - too many new orders
+  condition: selection
+falsepositives:
+- A burst of test issuances against the production ACME endpoint.
