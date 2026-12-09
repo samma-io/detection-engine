@@ -1,0 +1,19 @@
+title: Mail Relay Access Denied
+id: 03b47c25-bd6d-4b8f-9eaa-7c6d2b4f5e88
+status: experimental
+description: Postfix refused to relay a message for an unauthenticated client. Scanners probe for open relays; a flood of these from many addresses is spam-bot or relay hunting. Counting distinct sources is done on the alerts.
+  Message texts are from the daemons' documented log formats and unverified against a live log line.
+author: samma-io
+level: low
+tags:
+- attack.initial_access
+- attack.t1190
+logsource:
+  product: mail
+  service: logs
+detection:
+  selection:
+    message|contains: 'Relay access denied'
+  condition: selection
+falsepositives:
+- A misconfigured internal application relaying through the gateway without authentication.

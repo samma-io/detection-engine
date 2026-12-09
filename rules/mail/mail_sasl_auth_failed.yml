@@ -1,0 +1,19 @@
+title: Mail SASL Authentication Failed
+id: e1f25a03-9b4b-4f6d-bc8e-5a4b0f2d3c66
+status: experimental
+description: Postfix reported a failed SASL authentication on submission. A run of these from one address is password guessing against a mailbox; a valid guess lets the attacker send spam as the user. The engine is stateless, so counting the burst is done on the alerts.
+  Message texts are from the daemons' documented log formats and unverified against a live log line.
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1110
+logsource:
+  product: mail
+  service: logs
+detection:
+  selection:
+    message|re: 'warning: .*SASL \S+ authentication failed'
+  condition: selection
+falsepositives:
+- A user with a stale saved password in a mail client.

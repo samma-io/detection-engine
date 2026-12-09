@@ -1,0 +1,37 @@
+# Events modelled on mail gateway log lines after k8s-log-router (parse: json, plain line kept as message); message texts unverified against a live log line.
+- name: virus found fires
+  expected: true
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: '<a1b2c3>; lua; antivirus.lua:123: clamav: virus found: "Eicar-Test-Signature"'
+    k8s:
+      namespace: mail
+      pod: rspamd-0
+      container: rspamd
+      node: node1
+- name: clean message does not fire
+  expected: false
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: '<a1b2c3>; task; rspamd_task_write_log: id: <x@example.net>, qid: <3F2A41B0C>, ip: 192.0.2.5, action: no action'
+    k8s:
+      namespace: mail
+      pod: rspamd-0
+      container: rspamd
+      node: node1
+- name: clamd line is the other rule
+  expected: false
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'instream(192.0.2.5@41234): Eicar-Test-Signature FOUND'
+    k8s:
+      namespace: mail
+      pod: clamav-0
+      container: clamd
+      node: node1

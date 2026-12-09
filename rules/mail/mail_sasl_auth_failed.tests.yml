@@ -1,0 +1,49 @@
+# Events modelled on mail gateway log lines after k8s-log-router (parse: json, plain line kept as message); message texts unverified against a live log line.
+- name: sasl login failure fires
+  expected: true
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'warning: unknown[192.0.2.5]: SASL LOGIN authentication failed: authentication failure'
+    k8s:
+      namespace: mail
+      pod: postfix-0
+      container: postfix
+      node: node1
+- name: sasl plain failure fires
+  expected: true
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'warning: unknown[192.0.2.5]: SASL PLAIN authentication failed: '
+    k8s:
+      namespace: mail
+      pod: postfix-0
+      container: postfix
+      node: node1
+- name: dovecot failure is the other rule
+  expected: false
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'imap-login: Disconnected: Aborted login (auth failed, 1 attempts in 2 secs): user=<alice>, method=PLAIN, rip=192.0.2.5, lip=192.0.2.1, TLS'
+    k8s:
+      namespace: mail
+      pod: dovecot-0
+      container: dovecot
+      node: node1
+- name: normal delivery does not fire
+  expected: false
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: '3F2A41B0C: to=<bob@example.net>, relay=mx.example.net[192.0.2.9]:25, delay=0.4, status=sent (250 2.0.0 Ok)'
+    k8s:
+      namespace: mail
+      pod: postfix-0
+      container: postfix
+      node: node1

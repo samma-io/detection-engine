@@ -1,0 +1,19 @@
+title: Mail Virus Detected by Rspamd
+id: 25d69e47-df8f-4da1-80c0-9e8f4d6b7aa0
+status: experimental
+description: Rspamd's antivirus module reported that a message contained a virus. This is the same event as the ClamAV daemon's own line seen from the filter that rejected it; both are kept because either can be the only one shipped.
+  Message texts are from the daemons' documented log formats and unverified against a live log line.
+author: samma-io
+level: high
+tags:
+- attack.initial_access
+- attack.t1566.001
+logsource:
+  product: mail
+  service: logs
+detection:
+  selection:
+    message|contains: 'virus found'
+  condition: selection
+falsepositives:
+- The EICAR test string used to test the scanner.

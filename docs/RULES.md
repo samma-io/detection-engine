@@ -1,6 +1,6 @@
 # Detection rules
 
-**153 rules across 21 log sources.**
+**158 rules across 22 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -62,6 +62,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`github`](#github) | 1 | 2 | – | – | – | **3** |
 | [`k8s`](#k8s) | 8 | 11 | 5 | 3 | – | **27** |
 | [`keycloak`](#keycloak) | – | 1 | 5 | 2 | – | **8** |
+| [`mail`](#mail) | – | 2 | 2 | 1 | – | **5** |
 | [`onepassword`](#onepassword) | – | 2 | 1 | – | – | **3** |
 | [`openappsec`](#openappsec) | – | 1 | 1 | – | – | **2** |
 | [`osquery`](#osquery) | – | 5 | 5 | 1 | – | **11** |
@@ -71,7 +72,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`trivy`](#trivy) | – | 2 | 2 | – | – | **4** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **62** | **52** | **26** | **0** | **153** |
+| **Total** | **13** | **64** | **54** | **27** | **0** | **158** |
 
 ---
 
@@ -2065,6 +2066,90 @@ A user changed or reset their password. Expected now and then; after a run of lo
 - Routine password changes.
 
 **ATT&CK** attack.persistence, attack.t1098
+
+---
+
+## mail
+
+### 🟠 high — Mail Virus Detected by ClamAV
+
+`14c58d36-ce7e-4c90-afbb-8d7e3c5a6f99` · [`rules/mail/mail_virus_detected_clamav.yml`](../rules/mail/mail_virus_detected_clamav.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+The ClamAV daemon reported a signature match on a scanned message or attachment. Malware is being delivered to, or sent from, the gateway. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` matches the regular expression `(instream|stream|fd)\S*: \S+ FOUND`
+
+**Likely false positives**
+
+- The EICAR test string used to test the scanner.
+
+**ATT&CK** attack.initial_access, attack.t1566.001
+
+### 🟠 high — Mail Virus Detected by Rspamd
+
+`25d69e47-df8f-4da1-80c0-9e8f4d6b7aa0` · [`rules/mail/mail_virus_detected_rspamd.yml`](../rules/mail/mail_virus_detected_rspamd.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+Rspamd's antivirus module reported that a message contained a virus. This is the same event as the ClamAV daemon's own line seen from the filter that rejected it; both are kept because either can be the only one shipped. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` contains `virus found`
+
+**Likely false positives**
+
+- The EICAR test string used to test the scanner.
+
+**ATT&CK** attack.initial_access, attack.t1566.001
+
+### 🟡 medium — Mail Dovecot Authentication Failed
+
+`f2a36b14-ac5c-4a7e-8d9f-6b5c1a3e4d77` · [`rules/mail/mail_dovecot_auth_failed.yml`](../rules/mail/mail_dovecot_auth_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+Dovecot reported a failed IMAP or POP3 login or a failed PAM or password check. A run of these from one address is password guessing against a mailbox. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` contains `Aborted login (auth failed` **or** `message` contains `pam_authenticate() failed`
+
+**Likely false positives**
+
+- A user with a stale saved password in a mail client.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+### 🟡 medium — Mail SASL Authentication Failed
+
+`e1f25a03-9b4b-4f6d-bc8e-5a4b0f2d3c66` · [`rules/mail/mail_sasl_auth_failed.yml`](../rules/mail/mail_sasl_auth_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+Postfix reported a failed SASL authentication on submission. A run of these from one address is password guessing against a mailbox; a valid guess lets the attacker send spam as the user. The engine is stateless, so counting the burst is done on the alerts. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` matches the regular expression `warning: .*SASL \S+ authentication failed`
+
+**Likely false positives**
+
+- A user with a stale saved password in a mail client.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+### 🔵 low — Mail Relay Access Denied
+
+`03b47c25-bd6d-4b8f-9eaa-7c6d2b4f5e88` · [`rules/mail/mail_relay_denied.yml`](../rules/mail/mail_relay_denied.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+Postfix refused to relay a message for an unauthenticated client. Scanners probe for open relays; a flood of these from many addresses is spam-bot or relay hunting. Counting distinct sources is done on the alerts. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` contains `Relay access denied`
+
+**Likely false positives**
+
+- A misconfigured internal application relaying through the gateway without authentication.
+
+**ATT&CK** attack.initial_access, attack.t1190
 
 ---
 
