@@ -1,0 +1,22 @@
+title: Postgres Role or Privilege Changed
+id: c5d03e81-7f29-4d4b-9a6c-3e2f8d0b1a44
+status: experimental
+description: A role was created, altered or dropped, or privileges were granted or revoked (pgaudit ROLE class). Role changes are rare on a managed cluster; each one should be traceable to a change. A change that grants SUPERUSER is left to Postgres Role Made Superuser.
+  Field names are from CloudNativePG's documented log format and unverified against a live log line.
+author: samma-io
+level: low
+tags:
+- attack.persistence
+- attack.t1098
+logsource:
+  product: postgres
+  service: logs
+detection:
+  selection:
+    logger: pgaudit
+    audit.class: ROLE
+  filter_superuser:
+    audit.statement|re: '(?i)\bSUPERUSER\b'
+  condition: selection and not filter_superuser
+falsepositives:
+- Application migrations that GRANT on new tables.

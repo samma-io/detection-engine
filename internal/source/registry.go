@@ -116,6 +116,10 @@ var registry = map[string]Source{
 	// stream SIEM_SERVICES (k8s-log-router, parse: json).
 	"argocd": {Name: "argocd", ConfigFile: "sigma-config.yml"},
 
+	// postgres is CloudNativePG instance logs (JSON, server and pgaudit lines)
+	// from labelled pods, one record per message on samma.logs.svc.postgres in
+	// stream SIEM_SERVICES (k8s-log-router, parse: json).
+	"postgres": {Name: "postgres", ConfigFile: "sigma-config.yml"},
 	// mail is mail gateway logs (postfix, dovecot, rspamd, clamav; plain text,
 	// kept as `message`) from labelled pods, one record per line on
 	// samma.logs.svc.mail in stream SIEM_SERVICES (k8s-log-router, parse: json).

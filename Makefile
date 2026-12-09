@@ -42,10 +42,13 @@ test:
 ## The race detector matters here: one compiled ruleset is shared by every
 ## worker goroutine, and that is safe only because of an unasserted internal
 ## detail of sigma-go. TestMatch_IsSafeForConcurrentUse is what notices a
-## dependency bump breaking it. The race detector needs cgo, hence CGO_ENABLED=1.
+## dependency bump breaking it. The race detector needs cgo, hence CGO_ENABLED=1,
+## and the alpine Go image ships no C toolchain, so gcc and musl-dev are
+## installed in the throwaway container first.
 test-race:
 	docker run --rm -v "$(CURDIR)":/w -w /w -v detection-engine-gomod:/go/pkg/mod \
-	  -e CGO_ENABLED=1 -e GOFLAGS=-buildvcs=false $(GO_IMAGE) go test -race ./...
+	  -e CGO_ENABLED=1 -e GOFLAGS=-buildvcs=false $(GO_IMAGE) \
+	  sh -c 'apk add --no-cache gcc musl-dev >/dev/null && go test -race ./...'
 
 ## The CI gate on rules/: compile, positive test case, glob lint, overlap.
 rulecheck:
