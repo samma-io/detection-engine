@@ -15,7 +15,7 @@ import (
 // engine that starts, drains its queue and matches nothing. Terraform cannot
 // check the Go side, so the contract is asserted from here. When you add a
 // lane there, add it here and to the registry in the same change.
-var detectionSources = []string{"aws", "gcp", "github", "workspace", "slack", "onepassword", "dns", "alb", "cloudflare"}
+var detectionSources = []string{"aws", "gcp", "github", "workspace", "slack", "onepassword", "okta", "dns", "alb", "cloudflare"}
 
 // natsOnlySources are lanes that exist only on the NATS transport, so the
 // Terraform lane list (which creates SQS queues) does not carry them. They

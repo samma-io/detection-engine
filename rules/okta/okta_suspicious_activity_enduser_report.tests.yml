@@ -1,0 +1,19 @@
+# Hand-written, SYNTHETIC events (no live Okta org was available). Replace with
+# real records when an org is connected.
+- name: an end user reporting suspicious activity fires
+  expected: true
+  event:
+    source: okta
+    feed: systemlog
+    eventType: user.account.report_suspicious_activity_by_enduser
+    displayMessage: End user reported suspicious activity
+    outcome: {result: SUCCESS}
+    actor: {alternateId: example.person@example.com, type: User}
+
+- name: an ordinary sign-in does not fire
+  expected: false
+  event:
+    source: okta
+    feed: systemlog
+    eventType: user.session.start
+    outcome: {result: SUCCESS}

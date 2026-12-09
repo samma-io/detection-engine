@@ -1,0 +1,32 @@
+# Imported by hack/sigmaimport -- do not hand-edit without recording why.
+#   upstream:  SigmaHQ okta_mfa_reset_or_deactivated.yml
+#   ref:       06c6890432a01ba6112b448642308ac0e52696d9
+#   sidecar:   derived from 33 synthetic records (Okta LogEvent shape)
+#   licence:   SigmaHQ DRL-1.1
+title: Okta MFA Reset or Deactivated
+id: 50e068d7-1e6b-4054-87e5-0a592c40c7e0
+status: test
+description: Detects when an attempt at deactivating  or resetting MFA.
+references:
+    - https://developer.okta.com/docs/reference/api/system-log/
+    - https://developer.okta.com/docs/reference/api/event-types/
+author: Austin Songer @austinsonger
+date: 2021-09-21
+modified: 2026-04-27
+tags:
+    - attack.persistence
+    - attack.credential-access
+    - attack.defense-impairment
+    - attack.t1556.006
+logsource:
+    product: okta
+    service: okta
+detection:
+    selection:
+        eventType:
+            - user.mfa.factor.deactivate
+            - user.mfa.factor.reset_all
+    condition: selection
+falsepositives:
+    - If a MFA reset or deactivated was performed by a system administrator.
+level: medium

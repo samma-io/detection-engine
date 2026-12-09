@@ -57,6 +57,10 @@ var registry = map[string]Source{
 	// than by separate queues, because they share a bucket and a notification.
 	"onepassword": {Name: "onepassword", ConfigFile: "sigma-config.yml"},
 
+	// okta is the Okta System Log, written by the ingester's okta source: one
+	// feed (systemlog), one LogEvent per record.
+	"okta": {Name: "okta", ConfigFile: "sigma-config.yml"},
+
 	// dns and alb were part of the aws lane until Vector gave them their own
 	// prefixes and queues. They are separate here for the same
 	// reason they are separate indexes: they carry different timestamp fields
