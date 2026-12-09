@@ -1,0 +1,58 @@
+# Events modelled on Argo CD API server grpc request log lines after k8s-log-router (parse: json); field names unverified against a live log line.
+- name: prune sync fires
+  expected: true
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'application.ApplicationService'
+    grpc.method: 'Sync'
+    grpc.request.content: '{"name":"example-app","prune":true}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: force sync fires
+  expected: true
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'application.ApplicationService'
+    grpc.method: 'Sync'
+    grpc.request.content: '{"name":"example-app","strategy":{"apply":{"force":true}}}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: plain sync does not fire
+  expected: false
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'application.ApplicationService'
+    grpc.method: 'Sync'
+    grpc.request.content: '{"name":"example-app"}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1

@@ -1,0 +1,25 @@
+title: Argo CD Forced or Pruning Sync
+id: 67ec246e-7849-46fa-8319-986c4bcf4f6d
+status: experimental
+description: A sync was started with force or prune set. Force replaces resources, prune deletes cluster resources that are no longer in git; either run by hand outside the normal automated flow can remove live workloads.
+  Field names are from Argo CD's documented log format and unverified against a live log line.
+author: samma-io
+level: medium
+tags:
+- attack.impact
+- attack.t1485
+logsource:
+  product: argocd
+  service: logs
+detection:
+  selection:
+    grpc.service: application.ApplicationService
+    grpc.method: Sync
+    grpc.code: OK
+  flags:
+    grpc.request.content|contains:
+    - '"prune":true'
+    - '"force":true'
+  condition: selection and flags
+falsepositives:
+- Operators cleaning up after a refactor.

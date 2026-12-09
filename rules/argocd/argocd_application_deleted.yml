@@ -1,0 +1,21 @@
+title: Argo CD Application Deleted
+id: 0a7ccf5a-9093-4914-b5bf-c968b10e2710
+status: experimental
+description: An application was deleted through the Argo CD API. With the resources finalizer (cascade) this also deletes every resource the application deployed.
+  Field names are from Argo CD's documented log format and unverified against a live log line.
+author: samma-io
+level: medium
+tags:
+- attack.impact
+- attack.t1485
+logsource:
+  product: argocd
+  service: logs
+detection:
+  selection:
+    grpc.service: application.ApplicationService
+    grpc.method: Delete
+    grpc.code: OK
+  condition: selection
+falsepositives:
+- Decommissioning an application.

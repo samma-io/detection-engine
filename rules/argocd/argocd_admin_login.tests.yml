@@ -1,0 +1,58 @@
+# Events modelled on Argo CD API server grpc request log lines after k8s-log-router (parse: json); field names unverified against a live log line.
+- name: admin session create fires
+  expected: true
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'session.SessionService'
+    grpc.method: 'Create'
+    grpc.request.content: '{"username":"admin"}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: other user session does not fire
+  expected: false
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'info'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'OK'
+    grpc.service: 'session.SessionService'
+    grpc.method: 'Create'
+    grpc.request.content: '{"username":"alice"}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1
+- name: failed admin login does not fire
+  expected: false
+  event:
+    source: 'argocd'
+    feed: 'k8s'
+    level: 'warning'
+    time: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    system: 'grpc'
+    msg: 'finished unary call with code OK'
+    grpc.code: 'Unauthenticated'
+    grpc.service: 'session.SessionService'
+    grpc.method: 'Create'
+    grpc.request.content: '{"username":"admin"}'
+    k8s:
+      namespace: argocd
+      pod: argocd-server-0
+      container: argocd-server
+      node: node1

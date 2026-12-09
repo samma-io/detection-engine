@@ -1,0 +1,20 @@
+title: Argo CD Permission Denied
+id: 07d31174-03ee-4658-8c82-9ec514a30b0e
+status: experimental
+description: An Argo CD API call was rejected by RBAC. One is a user trying something their role does not allow; a run of them from one account is probing.
+  Field names are from Argo CD's documented log format and unverified against a live log line.
+author: samma-io
+level: medium
+tags:
+- attack.discovery
+- attack.t1087
+logsource:
+  product: argocd
+  service: logs
+detection:
+  selection:
+    system: grpc
+    grpc.code: PermissionDenied
+  condition: selection
+falsepositives:
+- A user with a read-only role clicking a button.

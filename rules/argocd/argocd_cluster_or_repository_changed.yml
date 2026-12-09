@@ -1,0 +1,34 @@
+title: Argo CD Cluster or Repository Changed
+id: 6abb6334-be56-4463-93d5-4f6fbff7f155
+status: experimental
+description: A cluster or repository (or repository credential template) was created, updated or deleted through the Argo CD API. A new cluster hands Argo CD credentials to another environment; a new repository is a new source of manifests.
+  Field names are from Argo CD's documented log format and unverified against a live log line.
+author: samma-io
+level: high
+tags:
+- attack.persistence
+- attack.credential_access
+- attack.t1098
+logsource:
+  product: argocd
+  service: logs
+detection:
+  selection_cluster:
+    grpc.service: cluster.ClusterService
+    grpc.method:
+    - Create
+    - Update
+    - Delete
+  selection_repo:
+    grpc.service:
+    - repository.RepositoryService
+    - repocreds.RepoCredsService
+    grpc.method|startswith:
+    - Create
+    - Update
+    - Delete
+  ok:
+    grpc.code: OK
+  condition: (selection_cluster or selection_repo) and ok
+falsepositives:
+- Planned onboarding of a cluster or repository.
