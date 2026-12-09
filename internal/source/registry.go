@@ -75,6 +75,10 @@ var registry = map[string]Source{
 	// _partition), the same way onepassword is.
 	"cloudflare": {Name: "cloudflare", ConfigFile: "sigma-config.yml"},
 
+	// waf is AWS WAF web ACL logs: JSON lines from an aws-waf-logs-* bucket,
+	// one record per inspected request, read by Vector's waf lane.
+	"waf": {Name: "waf", ConfigFile: "sigma-config.yml"},
+
 	// k8s and scanner exist only on the NATS transport (ENGINE_TRANSPORT=nats);
 	// nothing writes them to the filtered bucket, so aws-siem creates no queue
 	// for them. See aws-siem docs/contracts/nats-transport.md.

@@ -1,6 +1,6 @@
 # Detection rules
 
-**153 rules across 21 log sources.**
+**155 rules across 22 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -69,9 +69,10 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`slack`](#slack) | – | – | 2 | – | – | **2** |
 | [`traefik`](#traefik) | – | 2 | 2 | 2 | – | **6** |
 | [`trivy`](#trivy) | – | 2 | 2 | – | – | **4** |
+| [`waf`](#waf) | – | – | 1 | 1 | – | **2** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **62** | **52** | **26** | **0** | **153** |
+| **Total** | **13** | **62** | **53** | **27** | **0** | **155** |
 
 ---
 
@@ -2627,6 +2628,46 @@ trivy-operator found a CRITICAL misconfiguration in a workload or node: for exam
 - System workloads (CNI, storage, monitoring agents) that need privileges by design.
 
 **ATT&CK** attack.privilege_escalation, attack.t1611
+
+---
+
+## waf
+
+### 🟡 medium — AWS WAF Rate-Based Rule Blocked Requests
+
+`5b0e6a3c-2f4d-4c8e-9a71-3d2c1b0a9e81` · [`rules/waf/waf_rate_based_rule_blocked.yml`](../rules/waf/waf_rate_based_rule_blocked.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+A rate-based rule in a web ACL blocked a request, which means one client IP crossed the rule's request limit inside its window. That is a burst of traffic from one source - credential stuffing, scraping, or a flood. WAF does the counting; this fires once per blocked request, so expect a run of alerts during an event.
+
+**Fires when** `source` is `waf` and `terminatingRuleType` is `RATE_BASED` and `action` is `BLOCK`
+
+**Likely false positives**
+
+- A legitimate client or a load test behind one NAT address that exceeds the limit.
+
+**ATT&CK** attack.impact, attack.t1498
+
+- <https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html>
+
+### 🔵 low — AWS WAF Managed Rule Group Blocked Request
+
+`8c1f4d92-6a3b-4e57-b0c8-7e9d2a1f3b64` · [`rules/waf/waf_managed_rule_group_blocked.yml`](../rules/waf/waf_managed_rule_group_blocked.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+A request was blocked by a rule group (an AWS managed rule group such as the SQL injection, core rule set or known bad inputs sets, or one of your own). Each hit is a request that looked like an attack on the application. Level is low because internet-facing sites see these constantly; it earns its keep when it spikes or comes from one client.
+
+**Fires when** `source` is `waf` and `action` is `BLOCK` and `terminatingRuleType` is one of `MANAGED_RULE_GROUP`, `GROUP`
+
+**Likely false positives**
+
+- A managed rule that matches a legitimate payload (a false positive in the rule set); tune it with a rule action override in the web ACL.
+
+**ATT&CK** attack.initial_access, attack.t1190
+
+- <https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html>
 
 ---
 
