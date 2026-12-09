@@ -24,7 +24,7 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \
 # refuse to start on one) and rules/examples/ (placeholder values). Done in
 # its own stage so the final image gets one clean COPY and never carries the
 # deleted files in a layer.
-FROM alpine:3.21@sha256:ee16d92f96db08d9d2d07da48555a27f3a69d8f0759021dbc601195ed0d2b5bd AS rules
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2 AS rules
 COPY rules/ /rules/
 RUN rm -rf /rules/examples \
  && find /rules -type f ! -name '*.yml' ! -name '*.yaml' -delete \
@@ -35,8 +35,12 @@ RUN rm -rf /rules/examples \
 # Alpine rather than distroless, deliberately: the ECS health check runs a
 # shell command (wget against /healthz), and distroless/static has no shell,
 # so the check could never pass and the task would be killed as unhealthy.
-FROM alpine:3.21@sha256:ee16d92f96db08d9d2d07da48555a27f3a69d8f0759021dbc601195ed0d2b5bd
-RUN apk add --no-cache ca-certificates wget \
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+# apk upgrade: the pinned base image lags the Alpine repos, and fixed busybox/
+# openssl revisions are published before a new base image is. The digest pin
+# still fixes the starting point; the upgrade picks up security revisions.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache ca-certificates wget \
  && adduser -D -u 65532 engine
 COPY --from=build /out/engine /app/engine
 # Read-only for the engine user: the ruleset is what the image was built with,
