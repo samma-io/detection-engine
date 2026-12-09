@@ -115,6 +115,11 @@ var registry = map[string]Source{
 	// from labelled pods, one record per message on samma.logs.svc.argocd in
 	// stream SIEM_SERVICES (k8s-log-router, parse: json).
 	"argocd": {Name: "argocd", ConfigFile: "sigma-config.yml"},
+
+	// postgres is CloudNativePG instance logs (JSON, server and pgaudit lines)
+	// from labelled pods, one record per message on samma.logs.svc.postgres in
+	// stream SIEM_SERVICES (k8s-log-router, parse: json).
+	"postgres": {Name: "postgres", ConfigFile: "sigma-config.yml"},
 }
 
 // Lookup resolves a source name, naming every valid one when it fails.

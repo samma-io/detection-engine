@@ -1,0 +1,21 @@
+title: Postgres Connection Rejected by pg_hba
+id: 8e17f4c9-2b63-4d85-a0e1-6c3d9b7a5e22
+status: experimental
+description: PostgreSQL refused a connection because no pg_hba.conf entry matches the client address, user and database. Something is reaching the database from a place it is not meant to, or without TLS where TLS is required.
+  Field names are from CloudNativePG's documented log format and unverified against a live log line.
+author: samma-io
+level: medium
+tags:
+- attack.initial_access
+- attack.t1190
+logsource:
+  product: postgres
+  service: logs
+detection:
+  selection:
+    logger: postgres
+    record.error_severity: FATAL
+    record.message|contains: no pg_hba.conf entry
+  condition: selection
+falsepositives:
+- A new application deployed before its network or TLS settings were added.

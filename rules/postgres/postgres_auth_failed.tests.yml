@@ -1,0 +1,101 @@
+# Events modelled on CloudNativePG JSON instance logs after k8s-log-router (parse: json); field names unverified against a live log line.
+- name: invalid password fires
+  expected: true
+  event:
+    source: 'postgres'
+    feed: 'k8s'
+    level: 'info'
+    ts: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    logger: 'postgres'
+    msg: 'record'
+    logging_pod: 'cluster-example-1'
+    record:
+      user_name: 'app'
+      database_name: 'app'
+      connection_from: '192.0.2.10:51234'
+      application_name: 'psql'
+      backend_type: 'client backend'
+      error_severity: 'FATAL'
+      sql_state_code: '28P01'
+      message: 'password authentication failed for user "app"'
+    k8s:
+      namespace: databases
+      pod: cluster-example-1
+      container: postgres
+      node: node1
+- name: invalid authorization fires
+  expected: true
+  event:
+    source: 'postgres'
+    feed: 'k8s'
+    level: 'info'
+    ts: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    logger: 'postgres'
+    msg: 'record'
+    logging_pod: 'cluster-example-1'
+    record:
+      user_name: 'app'
+      database_name: 'app'
+      connection_from: '192.0.2.10:51234'
+      application_name: 'psql'
+      backend_type: 'client backend'
+      error_severity: 'FATAL'
+      sql_state_code: '28000'
+      message: 'role "ghost" does not exist'
+    k8s:
+      namespace: databases
+      pod: cluster-example-1
+      container: postgres
+      node: node1
+- name: pg_hba rejection is the other rule
+  expected: false
+  event:
+    source: 'postgres'
+    feed: 'k8s'
+    level: 'info'
+    ts: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    logger: 'postgres'
+    msg: 'record'
+    logging_pod: 'cluster-example-1'
+    record:
+      user_name: 'app'
+      database_name: 'app'
+      connection_from: '192.0.2.10:51234'
+      application_name: 'psql'
+      backend_type: 'client backend'
+      error_severity: 'FATAL'
+      sql_state_code: '28000'
+      message: 'no pg_hba.conf entry for host "192.0.2.10", user "app", database "app", no encryption'
+    k8s:
+      namespace: databases
+      pod: cluster-example-1
+      container: postgres
+      node: node1
+- name: successful connection does not fire
+  expected: false
+  event:
+    source: 'postgres'
+    feed: 'k8s'
+    level: 'info'
+    ts: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    logger: 'postgres'
+    msg: 'record'
+    logging_pod: 'cluster-example-1'
+    record:
+      user_name: 'app'
+      database_name: 'app'
+      connection_from: '192.0.2.10:51234'
+      application_name: 'psql'
+      backend_type: 'client backend'
+      error_severity: 'LOG'
+      sql_state_code: '00000'
+      message: 'connection authorized'
+    k8s:
+      namespace: databases
+      pod: cluster-example-1
+      container: postgres
+      node: node1
