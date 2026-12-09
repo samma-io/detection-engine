@@ -1,0 +1,22 @@
+title: cert-manager ACME Account Registration Failed
+id: 25103f6a-02a5-4a62-b9fc-d356a76d08f6
+status: experimental
+description: "An ACME issuer could not register or verify its account with the CA. The issuer is not Ready, so every Certificate that references it stops issuing and renewing. Typical causes are a bad account key, an unreachable ACME server or a revoked account."
+author: samma-io
+level: high
+tags:
+- attack.impact
+- attack.t1499
+logsource:
+  product: certmanager
+  service: logs
+detection:
+  selection:
+    level: error
+    msg|contains:
+    - failed to register an ACME account
+    - failed to verify ACME account
+    - failed to get ACME account
+  condition: selection
+falsepositives:
+- A short outage of the ACME server while an issuer is created.

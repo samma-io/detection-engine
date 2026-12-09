@@ -1,0 +1,25 @@
+title: cert-manager ACME Challenge Failed
+id: 72ae330a-d36d-4707-8b01-72dd98a1fca0
+status: experimental
+description: "An ACME HTTP-01 or DNS-01 challenge failed on a hard error: the CA reported the name as unauthorized, could not connect, or could not resolve the domain. The certificate will not be issued or renewed until the cause (ingress, firewall, DNS) is fixed. Retried propagation checks are deliberately not matched."
+author: samma-io
+level: medium
+tags:
+- attack.impact
+- attack.t1499
+logsource:
+  product: certmanager
+  service: logs
+detection:
+  selection:
+    level: error
+    logger|contains: challenges
+    err|contains:
+    - urn:ietf:params:acme:error:unauthorized
+    - urn:ietf:params:acme:error:connection
+    - urn:ietf:params:acme:error:dns
+    - connection refused
+    - NXDOMAIN
+  condition: selection
+falsepositives:
+- A temporary ingress or DNS outage during a deploy.

@@ -1,0 +1,13 @@
+# Events follow cert-manager's documented JSON log format after k8s-log-router (parse: json), with names and addresses replaced. Not yet checked against a live log line.
+- name: register failure fires
+  expected: true
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.issuers", "level": "error", "msg": "failed to register an ACME account", "resource_kind": "ClusterIssuer", "resource_name": "letsencrypt", "err": "Get \"https://acme.example.com/directory\": dial tcp 192.0.2.20:443: i/o timeout", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "failed to register an ACME account"}
+- name: verify failure fires
+  expected: true
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.clusterissuers", "level": "error", "msg": "failed to verify ACME account", "resource_kind": "ClusterIssuer", "resource_name": "letsencrypt", "err": "429 urn:ietf:params:acme:error:unauthorized", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "failed to verify ACME account"}
+- name: successful verification does not fire
+  expected: false
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.clusterissuers", "level": "info", "msg": "ACME server URL host and ACME private key registration host differ. Re-checking ACME account registration", "resource_kind": "ClusterIssuer", "resource_name": "letsencrypt", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "ACME server URL host and ACME private key registration host differ. Re-checking ACME account registration"}
+- name: same text at info level does not fire
+  expected: false
+  event: {"source": "certmanager", "feed": "k8s", "event_time": "2026-12-08T10:00:00.123Z", "logger": "cert-manager.issuers", "level": "info", "msg": "failed to register an ACME account", "resource_kind": "ClusterIssuer", "resource_name": "letsencrypt", "ts": "1765200000.123", "resource_version": "v1", "k8s": {"namespace": "cert-manager", "pod": "cert-manager-0", "container": "cert-manager-controller", "node": "node1"}, "search_text": "failed to register an ACME account"}
