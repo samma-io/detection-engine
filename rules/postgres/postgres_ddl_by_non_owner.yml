@@ -1,0 +1,25 @@
+title: Postgres DDL by a Non-Owner Role
+id: d6e14f92-8a3a-4e5c-ab7d-4f3a9e1c2b55
+status: experimental
+description: A schema-changing statement (pgaudit DDL class) was run by a role other than the cluster's owner or superuser. CloudNativePG names these app and postgres by default; an application role with DDL rights is a mistake or a stolen credential. The role list is a default and drifts with the cluster, so tune it per deployment.
+  Field names are from CloudNativePG's documented log format and unverified against a live log line.
+author: samma-io
+level: medium
+tags:
+- attack.persistence
+- attack.t1565
+logsource:
+  product: postgres
+  service: logs
+detection:
+  selection:
+    logger: pgaudit
+    audit.class: DDL
+  filter_owner:
+    record.user_name:
+    - postgres
+    - app
+    - streaming_replica
+  condition: selection and not filter_owner
+falsepositives:
+- A migration job that runs under its own role.

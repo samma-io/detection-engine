@@ -1,0 +1,46 @@
+# sigma-go Config for the postgres lane (CloudNativePG clusters).
+#
+# Records are CloudNativePG instance pod logs, which are JSON on stdout, one
+# per NATS message on samma.logs.svc.postgres in stream SIEM_SERVICES. They
+# come from the cluster's pods labelled samma.io/detection: postgres (set via
+# the Cluster's spec.inheritedMetadata.labels), through a node log shipper and
+# samma-io/k8s-log-router (parse: json), which merges the JSON fields to the
+# top level and adds source, feed (k8s), event_time and
+# k8s.{namespace,pod,container,node}. There is no S3 producer for this lane:
+# it exists only on the NATS transport.
+#
+# Nested paths such as record.error_severity resolve through the engine's
+# dot-flattened match view; no mapping is needed.
+#
+# Fields (CloudNativePG logging docs; UNVERIFIED against a live log line from
+# our clusters -- check before the lane is switched on):
+#   level, ts, logger, msg, logging_pod   CNPG envelope. logger is "postgres"
+#                                         for server log lines and "pgaudit"
+#                                         for pgaudit lines.
+#   record.*                              the PostgreSQL jsonlog-style record:
+#                                         user_name, database_name,
+#                                         connection_from, application_name,
+#                                         error_severity (LOG, FATAL, ...),
+#                                         sql_state_code (28P01 invalid
+#                                         password, 28000 invalid
+#                                         authorization), message, backend_type.
+#   audit.*                               pgaudit lines only: audit_type,
+#                                         class (DDL, ROLE, WRITE, ...),
+#                                         command, object_type, object_name,
+#                                         statement.
+#
+# Auth-failure rules need nothing beyond the default server logging. The role
+# and DDL rules need the pgaudit extension on the cluster
+# (shared_preload_libraries and `pgaudit.log: "ddl, role"` in
+# spec.postgresql.parameters). That config change is a separate approval and is
+# NOT made by this lane. Query-level audit of all statements is out of scope.
+#
+# Status: experimental.
+title: postgres
+logsources:
+  postgres_logs:
+    product: postgres
+    service: logs
+    index: postgres
+defaultindex: postgres
+fieldmappings: {}

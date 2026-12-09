@@ -1,0 +1,141 @@
+# Events modelled on CloudNativePG JSON instance logs after k8s-log-router (parse: json); field names unverified against a live log line.
+- name: alter role superuser fires
+  expected: true
+  event:
+    source: 'postgres'
+    feed: 'k8s'
+    level: 'info'
+    ts: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    logger: 'pgaudit'
+    msg: 'record'
+    logging_pod: 'cluster-example-1'
+    record:
+      user_name: 'postgres'
+      database_name: 'app'
+      connection_from: '192.0.2.10:51234'
+      application_name: 'psql'
+      backend_type: 'client backend'
+      error_severity: 'LOG'
+      sql_state_code: '00000'
+      message: 'AUDIT: SESSION,4,1,ROLE,ALTER ROLE'
+    audit:
+      audit_type: 'SESSION'
+      statement_id: '4'
+      substatement_id: '1'
+      object_type: ''
+      object_name: ''
+      parameter: '<not logged>'
+      class: 'ROLE'
+      command: 'ALTER ROLE'
+      statement: 'ALTER ROLE app SUPERUSER'
+    k8s:
+      namespace: databases
+      pod: cluster-example-1
+      container: postgres
+      node: node1
+- name: create role superuser fires
+  expected: true
+  event:
+    source: 'postgres'
+    feed: 'k8s'
+    level: 'info'
+    ts: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    logger: 'pgaudit'
+    msg: 'record'
+    logging_pod: 'cluster-example-1'
+    record:
+      user_name: 'postgres'
+      database_name: 'app'
+      connection_from: '192.0.2.10:51234'
+      application_name: 'psql'
+      backend_type: 'client backend'
+      error_severity: 'LOG'
+      sql_state_code: '00000'
+      message: 'connection authorized'
+    audit:
+      audit_type: 'SESSION'
+      statement_id: '4'
+      substatement_id: '1'
+      object_type: ''
+      object_name: ''
+      parameter: '<not logged>'
+      class: 'ROLE'
+      command: 'CREATE ROLE'
+      statement: 'create role backdoor login superuser password ''<redacted>'''
+    k8s:
+      namespace: databases
+      pod: cluster-example-1
+      container: postgres
+      node: node1
+- name: nosuperuser does not fire
+  expected: false
+  event:
+    source: 'postgres'
+    feed: 'k8s'
+    level: 'info'
+    ts: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    logger: 'pgaudit'
+    msg: 'record'
+    logging_pod: 'cluster-example-1'
+    record:
+      user_name: 'postgres'
+      database_name: 'app'
+      connection_from: '192.0.2.10:51234'
+      application_name: 'psql'
+      backend_type: 'client backend'
+      error_severity: 'LOG'
+      sql_state_code: '00000'
+      message: 'connection authorized'
+    audit:
+      audit_type: 'SESSION'
+      statement_id: '4'
+      substatement_id: '1'
+      object_type: ''
+      object_name: ''
+      parameter: '<not logged>'
+      class: 'ROLE'
+      command: 'ALTER ROLE'
+      statement: 'ALTER ROLE app NOSUPERUSER'
+    k8s:
+      namespace: databases
+      pod: cluster-example-1
+      container: postgres
+      node: node1
+- name: plain role does not fire
+  expected: false
+  event:
+    source: 'postgres'
+    feed: 'k8s'
+    level: 'info'
+    ts: '2026-12-01T10:00:00Z'
+    event_time: '2026-12-01T10:00:00.000Z'
+    logger: 'pgaudit'
+    msg: 'record'
+    logging_pod: 'cluster-example-1'
+    record:
+      user_name: 'postgres'
+      database_name: 'app'
+      connection_from: '192.0.2.10:51234'
+      application_name: 'psql'
+      backend_type: 'client backend'
+      error_severity: 'LOG'
+      sql_state_code: '00000'
+      message: 'connection authorized'
+    audit:
+      audit_type: 'SESSION'
+      statement_id: '4'
+      substatement_id: '1'
+      object_type: ''
+      object_name: ''
+      parameter: '<not logged>'
+      class: 'ROLE'
+      command: 'CREATE ROLE'
+      statement: 'CREATE ROLE reporting LOGIN'
+    k8s:
+      namespace: databases
+      pod: cluster-example-1
+      container: postgres
+      node: node1

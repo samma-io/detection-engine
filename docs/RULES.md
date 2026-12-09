@@ -1,6 +1,6 @@
 # Detection rules
 
-**153 rules across 21 log sources.**
+**158 rules across 22 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -65,13 +65,14 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`onepassword`](#onepassword) | – | 2 | 1 | – | – | **3** |
 | [`openappsec`](#openappsec) | – | 1 | 1 | – | – | **2** |
 | [`osquery`](#osquery) | – | 5 | 5 | 1 | – | **11** |
+| [`postgres`](#postgres) | – | 1 | 3 | 1 | – | **5** |
 | [`scanner`](#scanner) | – | 3 | 1 | – | – | **4** |
 | [`slack`](#slack) | – | – | 2 | – | – | **2** |
 | [`traefik`](#traefik) | – | 2 | 2 | 2 | – | **6** |
 | [`trivy`](#trivy) | – | 2 | 2 | – | – | **4** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **62** | **52** | **26** | **0** | **153** |
+| **Total** | **13** | **63** | **55** | **27** | **0** | **158** |
 
 ---
 
@@ -2339,6 +2340,90 @@ A process on the host started listening on a TCP port it was not listening on be
 - Developer tools and services that pick a random port.
 
 **ATT&CK** attack.command_and_control, attack.t1571
+
+---
+
+## postgres
+
+### 🟠 high — Postgres Role Made Superuser
+
+`b4a92d70-6e18-4c3a-8f5b-2d1e7c9a0f33` · [`rules/postgres/postgres_superuser_granted.yml`](../rules/postgres/postgres_superuser_granted.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+A role was created with, or altered to have, the SUPERUSER attribute (pgaudit ROLE class). A new superuser is a path to every database and to the host through COPY PROGRAM. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** `logger` is `pgaudit` and `audit.class` is `ROLE` and `audit.command` is one of `CREATE ROLE`, `ALTER ROLE` and `audit.statement` matches the regular expression `(?i)\bSUPERUSER\b`
+
+**Likely false positives**
+
+- Planned administration by the platform team.
+
+**ATT&CK** attack.privilege_escalation, attack.t1078.003
+
+### 🟡 medium — Postgres Authentication Failed
+
+`3d0c6b2e-5a41-4f0b-9c7e-0b8e4a1d2f11` · [`rules/postgres/postgres_auth_failed.yml`](../rules/postgres/postgres_auth_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+A client failed to authenticate to PostgreSQL (wrong password, or an authorization failure). One is a mistyped password; a burst against one role or from one address is password guessing. The engine is stateless, so counting a burst is done on the alerts, not in the rule. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** (`logger` is `postgres` and `record.error_severity` is `FATAL` and `record.sql_state_code` is one of `28P01`, `28000`) **and not** `record.message` contains `no pg_hba.conf entry`
+
+**Likely false positives**
+
+- A client with a stale password after a rotation.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+### 🟡 medium — Postgres Connection Rejected by pg_hba
+
+`8e17f4c9-2b63-4d85-a0e1-6c3d9b7a5e22` · [`rules/postgres/postgres_connection_rejected_by_hba.yml`](../rules/postgres/postgres_connection_rejected_by_hba.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+PostgreSQL refused a connection because no pg_hba.conf entry matches the client address, user and database. Something is reaching the database from a place it is not meant to, or without TLS where TLS is required. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** `logger` is `postgres` and `record.error_severity` is `FATAL` and `record.message` contains `no pg_hba.conf entry`
+
+**Likely false positives**
+
+- A new application deployed before its network or TLS settings were added.
+
+**ATT&CK** attack.initial_access, attack.t1190
+
+### 🟡 medium — Postgres DDL by a Non-Owner Role
+
+`d6e14f92-8a3a-4e5c-ab7d-4f3a9e1c2b55` · [`rules/postgres/postgres_ddl_by_non_owner.yml`](../rules/postgres/postgres_ddl_by_non_owner.yml) · 4 tests (1 firing)
+
+> **Status: experimental.**
+
+A schema-changing statement (pgaudit DDL class) was run by a role other than the cluster's owner or superuser. CloudNativePG names these app and postgres by default; an application role with DDL rights is a mistake or a stolen credential. The role list is a default and drifts with the cluster, so tune it per deployment. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** (`logger` is `pgaudit` and `audit.class` is `DDL`) **and not** `record.user_name` is one of `postgres`, `app`, `streaming_replica`
+
+**Likely false positives**
+
+- A migration job that runs under its own role.
+
+**ATT&CK** attack.persistence, attack.t1565
+
+### 🔵 low — Postgres Role or Privilege Changed
+
+`c5d03e81-7f29-4d4b-9a6c-3e2f8d0b1a44` · [`rules/postgres/postgres_role_changed.yml`](../rules/postgres/postgres_role_changed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+A role was created, altered or dropped, or privileges were granted or revoked (pgaudit ROLE class). Role changes are rare on a managed cluster; each one should be traceable to a change. A change that grants SUPERUSER is left to Postgres Role Made Superuser. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** (`logger` is `pgaudit` and `audit.class` is `ROLE`) **and not** `audit.statement` matches the regular expression `(?i)\bSUPERUSER\b`
+
+**Likely false positives**
+
+- Application migrations that GRANT on new tables.
+
+**ATT&CK** attack.persistence, attack.t1098
 
 ---
 
