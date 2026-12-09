@@ -1,0 +1,28 @@
+# Imported by hack/sigmaimport -- do not hand-edit without recording why.
+#   upstream:  SigmaHQ okta_security_threat_detected.yml
+#   ref:       06c6890432a01ba6112b448642308ac0e52696d9
+#   sidecar:   derived from 33 synthetic records (Okta LogEvent shape)
+#   licence:   SigmaHQ DRL-1.1
+title: Okta Security Threat Detected
+id: 5c82f0b9-3c6d-477f-a318-0e14a1df73e0
+status: test
+description: Detects when an security threat is detected in Okta.
+references:
+    - https://help.okta.com/oie/en-us/content/topics/security/threat-insight/configure-threatinsight-system-log.htm
+    - https://developer.okta.com/docs/reference/api/system-log/
+    - https://developer.okta.com/docs/reference/api/event-types/
+author: Austin Songer @austinsonger
+date: 2021-09-12
+modified: 2026-04-27
+tags:
+    - attack.command-and-control
+logsource:
+    product: okta
+    service: okta
+detection:
+    selection:
+        eventType: security.threat.detected
+    condition: selection
+falsepositives:
+    - Unknown
+level: medium

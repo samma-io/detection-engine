@@ -23,7 +23,7 @@ values. See `rules/README.md`.
 | **onepassword** | `onepassword` | - | - | - |
 | **dns** (Route 53 Resolver) | `dns` | - | - | - |
 | **alb** (connection logs) | `alb` | - | - | - |
-| okta | not a lane | 21 | 50 (26) | - |
+| **okta** | `okta` | 21 | 50 (26) | - |
 | azure / m365 | not a lane | 123 / 19 | 143 / 48 | - |
 | kubernetes | not a lane | 16 | 43 (22) | - |
 
