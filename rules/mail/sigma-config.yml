@@ -1,0 +1,37 @@
+# sigma-go Config for the mail lane (mail gateway: postfix, dovecot, rspamd, clamav).
+#
+# Records are mail gateway container logs, one per NATS message on
+# samma.logs.svc.mail in stream SIEM_SERVICES. They come from the postfix,
+# dovecot, rspamd and clamav pods labelled samma.io/detection: mail, through a
+# node log shipper and samma-io/k8s-log-router (parse: json). None of these
+# daemons writes JSON, so the router's json parser keeps each line as a plain
+# `message` field and adds source, feed (k8s), event_time and
+# k8s.{namespace,pod,container,node}. There is no S3 producer for this lane:
+# it exists only on the NATS transport. Rules therefore match on `message`
+# text; they are deliberately tied to a daemon's own wording, not to a
+# container name, because container names differ per deployment.
+#
+# UNVERIFIED: the message texts below come from the daemons' documented log
+# formats, NOT from live log lines from our gateway. Check them against real
+# records before the lane is switched on.
+#   postfix   "warning: unknown[192.0.2.5]: SASL LOGIN authentication failed: ..."
+#             "NOQUEUE: reject: RCPT from unknown[192.0.2.5]: 454 4.7.1 <x@example.net>: Relay access denied; ..."
+#   dovecot   "imap-login: Disconnected: Aborted login (auth failed, 1 attempts in 2 secs): user=<x>, method=PLAIN, rip=192.0.2.5, ..."
+#             "auth-worker(123): pam(x,192.0.2.5): pam_authenticate() failed: ..."
+#   rspamd    "... clamav: virus found: \"Eicar-Test-Signature\""
+#   clamd     "instream(192.0.2.5@41234): Eicar-Test-Signature FOUND"
+#
+# The engine is stateless (no aggregation in v1), so "burst" detections fire
+# once per failing line; counting a burst or distinct sources is done on the
+# alerts downstream. Mail content inspection is out of scope: the rules read
+# the gateway's own verdict lines only, never message bodies.
+#
+# Status: experimental.
+title: mail
+logsources:
+  mail_logs:
+    product: mail
+    service: logs
+    index: mail
+defaultindex: mail
+fieldmappings: {}

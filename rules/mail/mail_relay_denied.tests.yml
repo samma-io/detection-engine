@@ -1,0 +1,37 @@
+# Events modelled on mail gateway log lines after k8s-log-router (parse: json, plain line kept as message); message texts unverified against a live log line.
+- name: relay denied fires
+  expected: true
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'NOQUEUE: reject: RCPT from unknown[192.0.2.5]: 454 4.7.1 <victim@example.net>: Relay access denied; from=<spam@example.org> to=<victim@example.net> proto=ESMTP helo=<x>'
+    k8s:
+      namespace: mail
+      pod: postfix-0
+      container: postfix
+      node: node1
+- name: accepted recipient does not fire
+  expected: false
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: '3F2A41B0C: from=<alice@example.com>, size=1523, nrcpt=1 (queue active)'
+    k8s:
+      namespace: mail
+      pod: postfix-0
+      container: postfix
+      node: node1
+- name: sasl failure does not fire
+  expected: false
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'warning: unknown[192.0.2.5]: SASL LOGIN authentication failed: authentication failure'
+    k8s:
+      namespace: mail
+      pod: postfix-0
+      container: postfix
+      node: node1
