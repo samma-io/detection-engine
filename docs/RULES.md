@@ -1,6 +1,6 @@
 # Detection rules
 
-**148 rules across 20 log sources.**
+**153 rules across 21 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -53,6 +53,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`alb`](#alb) | – | 1 | – | – | – | **1** |
 | [`argocd`](#argocd) | – | 3 | 3 | – | – | **6** |
 | [`aws`](#aws) | 1 | 22 | 12 | 12 | – | **47** |
+| [`certmanager`](#certmanager) | – | 2 | 3 | – | – | **5** |
 | [`cloudflare`](#cloudflare) | – | 1 | 1 | – | – | **2** |
 | [`dns`](#dns) | – | – | 2 | – | – | **2** |
 | [`falco`](#falco) | – | 1 | 2 | 1 | – | **4** |
@@ -70,7 +71,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`trivy`](#trivy) | – | 2 | 2 | – | – | **4** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **60** | **49** | **26** | **0** | **148** |
+| **Total** | **13** | **62** | **52** | **26** | **0** | **153** |
 
 ---
 
@@ -1062,6 +1063,90 @@ A VPC or VPC peering connection was created, deleted or modified. Accepting a pe
 **ATT&CK** attack.defense_evasion
 
 - <https://docs.aws.amazon.com/securityhub/latest/userguide/cloudwatch-controls.html#cloudwatch-14>
+
+---
+
+## certmanager
+
+### 🟠 high — cert-manager ACME Account Registration Failed
+
+`25103f6a-02a5-4a62-b9fc-d356a76d08f6` · [`rules/certmanager/certmanager_acme_account_registration_failed.yml`](../rules/certmanager/certmanager_acme_account_registration_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+An ACME issuer could not register or verify its account with the CA. The issuer is not Ready, so every Certificate that references it stops issuing and renewing. Typical causes are a bad account key, an unreachable ACME server or a revoked account.
+
+**Fires when** `level` is `error` and `msg` contains any of `failed to register an ACME account`, `failed to verify ACME account`, `failed to get ACME account`
+
+**Likely false positives**
+
+- A short outage of the ACME server while an issuer is created.
+
+**ATT&CK** attack.impact, attack.t1499
+
+### 🟠 high — cert-manager ACME Rate Limited
+
+`942a5387-7b85-472a-95b6-718ab6e2ce30` · [`rules/certmanager/certmanager_acme_rate_limited.yml`](../rules/certmanager/certmanager_acme_rate_limited.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+The ACME server refused a request because a rate limit was hit (too many certificates, failed validations or orders). Issuance and renewals for the affected names are blocked until the limit window passes, so certificates can expire unnoticed.
+
+**Fires when** `level` is `error` and `err` contains any of `urn:ietf:params:acme:error:rateLimited`, `too many certificates already issued`, `too many failed authorizations`, `too many new orders`
+
+**Likely false positives**
+
+- A burst of test issuances against the production ACME endpoint.
+
+**ATT&CK** attack.impact, attack.t1499
+
+### 🟡 medium — cert-manager ACME Challenge Failed
+
+`72ae330a-d36d-4707-8b01-72dd98a1fca0` · [`rules/certmanager/certmanager_acme_challenge_failed.yml`](../rules/certmanager/certmanager_acme_challenge_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+An ACME HTTP-01 or DNS-01 challenge failed on a hard error: the CA reported the name as unauthorized, could not connect, or could not resolve the domain. The certificate will not be issued or renewed until the cause (ingress, firewall, DNS) is fixed. Retried propagation checks are deliberately not matched.
+
+**Fires when** `level` is `error` and `logger` contains `challenges` and `err` contains any of `urn:ietf:params:acme:error:unauthorized`, `urn:ietf:params:acme:error:connection`, `urn:ietf:params:acme:error:dns`, `connection refused`, `NXDOMAIN`
+
+**Likely false positives**
+
+- A temporary ingress or DNS outage during a deploy.
+
+**ATT&CK** attack.impact, attack.t1499
+
+### 🟡 medium — cert-manager Certificate Issuance Failed
+
+`ac6649f1-cdeb-486c-9415-8f39a53d39f3` · [`rules/certmanager/certmanager_issuance_failed.yml`](../rules/certmanager/certmanager_issuance_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+cert-manager marked an Order or Certificate request as failed, or could not issue the certificate. The Certificate keeps its old secret until it expires, so an unnoticed failure becomes an outage at expiry.
+
+**Fires when** `level` is `error` and `msg` contains any of `marking Order as failed`, `Failed to issue certificate`, `failed to issue certificate`, `Issuing certificate as Secret does not exist`
+
+**Likely false positives**
+
+- A deliberate Order deletion while replacing an issuer.
+
+**ATT&CK** attack.impact, attack.t1499
+
+### 🟡 medium — cert-manager Certificate Secret Not Usable
+
+`0b8d79b2-210a-4ed5-ad2e-bff29bf79e7a` · [`rules/certmanager/certmanager_secret_not_usable.yml`](../rules/certmanager/certmanager_secret_not_usable.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+cert-manager reports that the Secret behind a Certificate holds a private key or certificate that does not match, or cannot be used. The certificate will be re-issued, but a Secret that was overwritten by hand or by another tool can serve a wrong or broken certificate in the meantime.
+
+**Fires when** `level` is `error` and `err` contains any of `secret is not usable`, `private key does not match`, `tls: private key does not match public key`
+
+**Likely false positives**
+
+- Someone restoring a Secret from a backup.
+
+**ATT&CK** attack.impact, attack.t1499
 
 ---
 

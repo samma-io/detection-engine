@@ -1,0 +1,23 @@
+title: cert-manager Certificate Issuance Failed
+id: ac6649f1-cdeb-486c-9415-8f39a53d39f3
+status: experimental
+description: "cert-manager marked an Order or Certificate request as failed, or could not issue the certificate. The Certificate keeps its old secret until it expires, so an unnoticed failure becomes an outage at expiry."
+author: samma-io
+level: medium
+tags:
+- attack.impact
+- attack.t1499
+logsource:
+  product: certmanager
+  service: logs
+detection:
+  selection:
+    level: error
+    msg|contains:
+    - marking Order as failed
+    - Failed to issue certificate
+    - failed to issue certificate
+    - Issuing certificate as Secret does not exist
+  condition: selection
+falsepositives:
+- A deliberate Order deletion while replacing an issuer.

@@ -97,6 +97,10 @@ var registry = map[string]Source{
 	// pods, one event per message on samma.logs.svc.keycloak in stream
 	// SIEM_SERVICES (k8s-log-router, parse: keycloak).
 	"keycloak": {Name: "keycloak", ConfigFile: "sigma-config.yml"},
+	// certmanager is cert-manager controller, webhook and cainjector logs from
+	// labelled pods, one line per message on samma.logs.svc.certmanager in
+	// stream SIEM_SERVICES (k8s-log-router, parse: json).
+	"certmanager": {Name: "certmanager", ConfigFile: "sigma-config.yml"},
 
 	// Security tools, all on SIEM_SERVICES through k8s-log-router (see each
 	// lane's sigma-config.yml). falco, gatekeeper and openappsec are pod logs

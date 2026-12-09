@@ -180,34 +180,51 @@ func run() error {
 		}
 	}()
 
-	loaded, err := rules.Load(ctx, rulesStore, cfg.RulesBucket, cfg.RulePrefix(), cfg.Source.ConfigFile, log)
-	if err != nil {
+	// The first load goes through the same path as a reload, so startup and
+	// SIGHUP apply identical admission.
+	active := &rules.Active{}
+	if _, err := active.Reload(ctx, rulesStore, cfg.RulesBucket, cfg.RulePrefix(), cfg.Source.ConfigFile, log); err != nil {
 		// Fail closed. An engine with no rules drains its queue, matches
 		// nothing, deletes every message and makes queue depth go DOWN --
 		// there is no dashboard that tells that apart from a quiet week.
 		return fmt.Errorf("loading rules: %w", err)
 	}
-	loaded.LogLoaded(log)
-	for level, n := range loaded.LevelCounts() {
-		metrics.RulesLoaded.WithLabelValues(level).Set(float64(n))
-	}
+
+	// SIGHUP re-reads the rules from the configured dir or bucket and swaps
+	// them in. Nothing is exposed over the network. A bad bundle is logged
+	// and the previous ruleset keeps running.
+	hup := make(chan os.Signal, 1)
+	signal.Notify(hup, syscall.SIGHUP)
+	go func() {
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-hup:
+				log.Info("SIGHUP received, reloading rules")
+				_, _ = active.Reload(ctx, rulesStore, cfg.RulesBucket, cfg.RulePrefix(), cfg.Source.ConfigFile, log)
+			}
+		}
+	}()
 
 	// Served after loading so the payload is never a half-built ruleset. This
 	// is what answers "is this task running the ruleset that is in git?"
 	// without a redeploy.
 	mux.HandleFunc("/rules", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
+		set, version := active.Current()
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"log_source": cfg.Source.Name,
-			"count":      loaded.Set.Len(),
-			"rules":      loaded.Set.All(),
+			"version":    version,
+			"count":      set.Len(),
+			"rules":      set.All(),
 		})
 	})
 
 	proc := &engine.Processor{
 		Source:  cfg.Source,
 		Objects: objects,
-		Rules:   loaded.Set,
+		Active:  active,
 		NewSink: func() engine.AlertSink {
 			return &publisher.Batcher{
 				Sender: alertSender,

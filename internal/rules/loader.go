@@ -2,6 +2,8 @@ package rules
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"log/slog"
@@ -29,6 +31,8 @@ type LoadResult struct {
 	Set        *Set
 	ConfigKeys []string
 	RuleKeys   []string
+	// Version is a short hash over the sorted YAML file names and contents.
+	Version string
 }
 
 // Load fetches and compiles the ruleset for one source.
@@ -55,6 +59,7 @@ func Load(ctx context.Context, store Store, bucket, prefix, configFile string, l
 		result  LoadResult
 		files   []File
 		configs []sigma.Config
+		digest  = sha256.New()
 	)
 
 	for _, key := range keys {
@@ -70,6 +75,11 @@ func Load(ctx context.Context, store Store, bucket, prefix, configFile string, l
 		if err != nil {
 			return LoadResult{}, err
 		}
+
+		// Fed in sorted key order, with the prefix trimmed so the same tree
+		// served from another directory or bucket has the same version.
+		fmt.Fprintf(digest, "%s\x00%d\x00", strings.TrimPrefix(key, prefix), len(body))
+		digest.Write(body)
 
 		if path.Base(key) == configFile {
 			cfg, err := sigma.ParseConfig(body)
@@ -90,6 +100,7 @@ func Load(ctx context.Context, store Store, bucket, prefix, configFile string, l
 		return LoadResult{}, fmt.Errorf("compiling rules from %s: %w", location(bucket, prefix), err)
 	}
 	result.Set = set
+	result.Version = hex.EncodeToString(digest.Sum(nil))[:12]
 	return result, nil
 }
 

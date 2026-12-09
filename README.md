@@ -66,10 +66,9 @@ events), `scanner` (Samma scanner findings), `wazuh` (Wazuh alerts) and `osquery
 
 ## Artifacts
 
-One artifact: the image, `ghcr.io/samma-io/detection-engine:<tag>`
-(linux/amd64). Nothing is released or published by CI; we build and push it
-ourselves, and the tag is whatever the builder passes -- by convention the
-repo's short git sha, with no `v` prefix:
+Two artifacts. The image, `ghcr.io/samma-io/detection-engine:<tag>`
+(linux/amd64), which CI pushes for every commit on `main`; the tag is the
+repo's short git sha, with no `v` prefix. Builds by hand take any tag:
 
 ```bash
 make image push                                   # ghcr.io/samma-io/detection-engine:$(git rev-parse --short HEAD)
@@ -77,6 +76,9 @@ make image push IMAGE=ghcr.io/acme/detection-engine TAG=3c0118b
 ```
 
 aws-siem's `hack/build-images.sh` does exactly this for every service repo.
+
+The second artifact is a signed rule bundle per lane, published to samma.io when
+a `rules-<version>` tag is pushed. See [docs/PUBLISH-RULES.md](docs/PUBLISH-RULES.md).
 
 **Rules ship in one of two ways:**
 
@@ -191,6 +193,20 @@ plays the role of the DLQ. See aws-siem `docs/contracts/detection-alert-v1.md`. 
 `:9090/healthz` liveness (always 200) - `/readyz` readiness (true once rules
 load) - `/metrics` Prometheus - `/rules` the loaded ruleset, which answers "is
 this task running what is in git?" without a redeploy.
+
+### Reloading rules at runtime
+
+`kill -HUP <engine pid>` re-reads the rules from the configured
+`ENGINE_RULES_DIR` / `ENGINE_RULES_BUCKET` and swaps them in without a restart.
+There is no network endpoint for this. The new set is fully compiled first
+(every rule must compile; an empty set is refused, as at start) and then
+swapped atomically; each object is matched against one ruleset. Any failure
+keeps the previous ruleset active, logs the reason and increments
+`detection_ruleset_reloads_total{result="failed"}`. The active version is a
+short hash over the sorted rule file names and contents: it is in the
+`ruleset active` / `ruleset swapped` log lines, in
+`detection_ruleset_info{version}` and in `/rules`. Fetching and verifying new
+bundles is not the engine's job.
 
 ## Rules
 

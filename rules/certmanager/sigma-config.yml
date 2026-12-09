@@ -1,0 +1,29 @@
+# sigma-go Config for the certmanager lane.
+#
+# Records are cert-manager log lines (controller, webhook and cainjector), one
+# per NATS message on samma.logs.svc.certmanager in stream SIEM_SERVICES. They
+# come from pods labelled samma.io/detection: certmanager, through a node log
+# shipper and samma-io/k8s-log-router (parse: json), which merges the JSON
+# line to the top level and then adds source, feed (k8s), event_time,
+# k8s.{namespace,pod,container,node} and search_text. There is no S3 producer
+# for this lane: it exists only on the NATS transport.
+#
+# cert-manager logs structured JSON (zap): level (info, error, ...), ts,
+# logger (cert-manager.challenges, cert-manager.orders, cert-manager.issuers,
+# cert-manager.certificates-*, ...), msg, plus resource_name,
+# resource_namespace, resource_kind, resource_version and, on failures, err
+# (or error), dnsName and type (HTTP-01, DNS-01).
+#
+# STATUS: experimental. The field names and message texts below are taken from
+# cert-manager's documented log format, NOT from a live log line. cert-manager
+# is not read from a cluster in this change. Verify every rule's msg / err
+# strings against a real log line (ideally one of each failure) before the
+# lane is switched on, and adjust the rules and their tests to match.
+title: certmanager
+logsources:
+  certmanager_logs:
+    product: certmanager
+    service: logs
+    index: certmanager
+defaultindex: certmanager
+fieldmappings: {}
