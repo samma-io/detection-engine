@@ -23,7 +23,7 @@ values. See `rules/README.md`.
 | **onepassword** | `onepassword` | - | - | - |
 | **dns** (Route 53 Resolver) | `dns` | - | - | - |
 | **alb** (connection logs) | `alb` | - | - | - |
-| okta | not a lane | 21 | 50 (26) | - |
+| **okta** | `okta` | 21 | 50 (26) | - |
 | **azure** (Entra ID sign-in and audit logs) | `entra` | 123 (azure total; 37 for signin/audit) | 143 | - |
 | **m365** | `m365` | 19 | 48 | - |
 | kubernetes | not a lane | 16 | 43 (22) | - |

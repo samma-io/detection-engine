@@ -1,0 +1,28 @@
+# sigma-go Config for the Okta lane.
+#
+# One feed, `systemlog` (GET /api/v1/logs), written by the ingester's okta
+# source. Records are Okta's own LogEvent shape, camelCase and nested, plus the
+# ingester's underscore fields and Vector's envelope (`source`, `feed`,
+# `event_time`, `actor_email`, `search_text`). SigmaHQ's Okta rules use the
+# same camelCase names (`eventType`, `displayMessage`, `outcome.result`,
+# `actor.alternateId`, `securityContext.isProxy`,
+# `debugContext.debugData.*`), so they apply unchanged.
+#
+# Fields worth knowing:
+#   eventType       dotted event name, e.g. user.session.start
+#   outcome.result  SUCCESS | FAILURE | SKIPPED | ALLOW | DENY | CHALLENGE | UNKNOWN
+#   actor.alternateId  the actor's login (usually an email); actor.type is User,
+#                      SystemPrincipal, PublicClientApp, ...
+#   target          an ARRAY of objects, and null on events with no target
+#   securityContext.isProxy  a boolean on the wire
+#
+# Only one record in many carries geographicalContext or securityContext
+# details; a rule on them loads and reports healthy even if they are absent.
+title: filtered okta
+logsources:
+  okta_systemlog:
+    product: okta
+    service: okta
+    index: filtered-okta
+defaultindex: filtered-okta
+fieldmappings: {}

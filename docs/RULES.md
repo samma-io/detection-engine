@@ -1,6 +1,6 @@
 # Detection rules
 
-**189 rules across 25 log sources.**
+**211 rules across 26 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -65,6 +65,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`keycloak`](#keycloak) | – | 1 | 5 | 2 | – | **8** |
 | [`m365`](#m365) | – | 1 | 4 | – | – | **5** |
 | [`mail`](#mail) | – | 2 | 2 | 1 | – | **5** |
+| [`okta`](#okta) | – | 5 | 15 | 1 | 1 | **22** |
 | [`onepassword`](#onepassword) | – | 2 | 1 | – | – | **3** |
 | [`openappsec`](#openappsec) | – | 1 | 1 | – | – | **2** |
 | [`osquery`](#osquery) | – | 5 | 5 | 1 | – | **11** |
@@ -75,7 +76,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`trivy`](#trivy) | – | 2 | 2 | – | – | **4** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **71** | **77** | **28** | **0** | **189** |
+| **Total** | **13** | **76** | **92** | **29** | **1** | **211** |
 
 ---
 
@@ -2631,6 +2632,433 @@ Postfix refused to relay a message for an unauthenticated client. Scanners probe
 - A misconfigured internal application relaying through the gateway without authentication.
 
 **ATT&CK** attack.initial_access, attack.t1190
+
+---
+
+## okta
+
+### 🟠 high — Okta FastPass Phishing Detection
+
+`ee39a9f7-5a79-4b0a-9815-d36b3cf28d3e` · [`rules/okta/okta_fastpass_phishing_detection.yml`](../rules/okta/okta_fastpass_phishing_detection.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when Okta FastPass prevents a known phishing site.
+
+**Fires when** `outcome.reason` is `FastPass declined phishing attempt` and `outcome.result` is `FAILURE` and `eventType` is `user.authentication.auth_via_mfa`
+
+**Likely false positives**
+
+- Unlikely
+
+**ATT&CK** attack.initial-access, attack.t1566
+
+- <https://sec.okta.com/fastpassphishingdetection>
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟠 high — Okta New Admin Console Behaviours
+
+`a0b38b70-3cb5-484b-a4eb-c4d8e7bcc0a9` · [`rules/okta/okta_new_behaviours_admin_console.yml`](../rules/okta/okta_new_behaviours_admin_console.yml) · 4 tests (2 firing)
+
+> **Status: test.**
+
+Detects when Okta identifies new activity in the Admin Console.
+
+**Fires when** (`eventType` is `policy.evaluate_sign_on` and `target.displayName` is `Okta Admin Console`) **and** (`debugContext.debugData.behaviors` contains `POSITIVE` or `debugContext.debugData.logOnlySecurityData` contains `POSITIVE`)
+
+**Likely false positives**
+
+- When an admin begins using the Admin Console and one of Okta's heuristics incorrectly identifies the behavior as being unusual.
+
+**ATT&CK** attack.privilege-escalation, attack.persistence, attack.initial-access, attack.stealth, attack.t1078.004
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection>
+
+### 🟠 high — Okta Suspicious Activity Reported by End-user
+
+`07e97cc6-aed1-43ae-9081-b3470d2367f1` · [`rules/okta/okta_suspicious_activity_enduser_report.yml`](../rules/okta/okta_suspicious_activity_enduser_report.yml) · 2 tests (1 firing)
+
+> **Status: test.**
+
+Detects when an Okta end-user reports activity by their account as being potentially suspicious.
+
+**Fires when** `eventType` is `user.account.report_suspicious_activity_by_enduser`
+
+**Likely false positives**
+
+- If an end-user incorrectly identifies normal activity as suspicious.
+
+**ATT&CK** attack.resource-development, attack.t1586.003
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://github.com/okta/workflows-templates/blob/1164f0eb71ce47c9ddc7d850e9ab87b5a2b42333/workflows/suspicious_activity_reported/readme.md>
+
+### 🟠 high — Okta User Session Start Via An Anonymising Proxy Service
+
+`bde30855-5c53-4c18-ae90-1ff79ebc9578` · [`rules/okta/okta_user_session_start_via_anonymised_proxy.yml`](../rules/okta/okta_user_session_start_via_anonymised_proxy.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an Okta user session starts where the user is behind an anonymising proxy service.
+
+**Fires when** `eventType` is `user.session.start` and `securityContext.isProxy` is `true`
+
+**Likely false positives**
+
+- If a user requires an anonymising proxy due to valid justifications.
+
+**ATT&CK** attack.defense-impairment, attack.t1685
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection>
+
+### 🟠 high — Potential Okta Password in AlternateID Field
+
+`91b76b84-8589-47aa-9605-c837583b82a9` · [`rules/okta/okta_password_in_alternateid_field.yml`](../rules/okta/okta_password_in_alternateid_field.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a user has potentially entered their password into the username field, which will cause the password to be retained in log files.
+
+**Fires when** `legacyEventType` is `core.user_auth.login_failed` **and not** `actor.alternateId` matches the regular expression `(^0oa.*|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,10})`
+
+**Likely false positives**
+
+- Unlikely
+
+**ATT&CK** attack.credential-access, attack.t1552
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://www.mitiga.io/blog/how-okta-passwords-can-be-compromised-uncovering-a-risk-to-user-data>
+- <https://help.okta.com/en-us/Content/Topics/users-groups-profiles/usgp-create-character-restriction.htm>
+
+### 🟡 medium — Okta API Token Created
+
+`19951c21-229d-4ccb-8774-b993c3ff3c5c` · [`rules/okta/okta_api_token_created.yml`](../rules/okta/okta_api_token_created.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a API token is created
+
+**Fires when** `eventType` is `system.api_token.create`
+
+**Likely false positives**
+
+- Legitimate creation of an API token by authorized users
+
+**ATT&CK** attack.persistence
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta API Token Revoked
+
+`cf1dbc6b-6205-41b4-9b88-a83980d2255b` · [`rules/okta/okta_api_token_revoked.yml`](../rules/okta/okta_api_token_revoked.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a API Token is revoked.
+
+**Fires when** `eventType` is `system.api_token.revoke`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Admin Functions Access Through Proxy
+
+`9058ca8b-f397-4fd1-a9fa-2b7aad4d6309` · [`rules/okta/okta_admin_activity_from_proxy_query.yml`](../rules/okta/okta_admin_activity_from_proxy_query.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects access to Okta admin functions through proxy.
+
+**Fires when** `debugContext.debugData.requestUri` contains `admin` and `securityContext.isProxy` is `true`
+
+**Likely false positives**
+
+- False positives are expected if administrators access these function through proxy legitimatly. Apply additional filters if necessary
+
+**ATT&CK** attack.credential-access
+
+- <https://www.beyondtrust.com/blog/entry/okta-support-unit-breach>
+- <https://dataconomy.com/2023/10/23/okta-data-breach/>
+- <https://blog.cloudflare.com/how-cloudflare-mitigated-yet-another-okta-compromise/>
+
+### 🟡 medium — Okta Admin Role Assigned to an User or Group
+
+`413d4a81-6c98-4479-9863-014785fd579c` · [`rules/okta/okta_admin_role_assigned_to_user_or_group.yml`](../rules/okta/okta_admin_role_assigned_to_user_or_group.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an the Administrator role is assigned to an user or group.
+
+**Fires when** `eventType` is one of `group.privilege.grant`, `user.account.privilege.grant`
+
+**Likely false positives**
+
+- Administrator roles could be assigned to users or group by other admin users.
+
+**ATT&CK** attack.privilege-escalation, attack.persistence, attack.t1098.003
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Admin Role Assignment Created
+
+`139bdd4b-9cd7-49ba-a2f4-744d0a8f5d8c` · [`rules/okta/okta_admin_role_assignment_created.yml`](../rules/okta/okta_admin_role_assignment_created.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a new admin role assignment is created. Which could be a sign of privilege escalation or persistence
+
+**Fires when** `eventType` is `iam.resourceset.bindings.add`
+
+**Likely false positives**
+
+- Legitimate creation of a new admin role assignment
+
+**ATT&CK** attack.persistence
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Application Modified or Deleted
+
+`7899144b-e416-4c28-b0b5-ab8f9e0a541d` · [`rules/okta/okta_application_modified_or_deleted.yml`](../rules/okta/okta_application_modified_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an application is modified or deleted.
+
+**Fires when** `eventType` is one of `application.lifecycle.update`, `application.lifecycle.delete`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Application Sign-On Policy Modified or Deleted
+
+`8f668cc4-c18e-45fe-ad00-624a981cf88a` · [`rules/okta/okta_application_sign_on_policy_modified_or_deleted.yml`](../rules/okta/okta_application_sign_on_policy_modified_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an application Sign-on Policy is modified or deleted.
+
+**Fires when** `eventType` is one of `application.policy.sign_on.update`, `application.policy.sign_on.rule.delete`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Identity Provider Created
+
+`969c7590-8c19-4797-8c1b-23155de6e7ac` · [`rules/okta/okta_identity_provider_created.yml`](../rules/okta/okta_identity_provider_created.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a new identity provider is created for Okta.
+
+**Fires when** `eventType` is `system.idp.lifecycle.create`
+
+**Likely false positives**
+
+- When an admin creates a new, authorised identity provider.
+
+**ATT&CK** attack.privilege-escalation, attack.persistence, attack.t1098.001
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection>
+
+### 🟡 medium — Okta MFA Reset or Deactivated
+
+`50e068d7-1e6b-4054-87e5-0a592c40c7e0` · [`rules/okta/okta_mfa_reset_or_deactivated.yml`](../rules/okta/okta_mfa_reset_or_deactivated.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an attempt at deactivating or resetting MFA.
+
+**Fires when** `eventType` is one of `user.mfa.factor.deactivate`, `user.mfa.factor.reset_all`
+
+**Likely false positives**
+
+- If a MFA reset or deactivated was performed by a system administrator.
+
+**ATT&CK** attack.persistence, attack.credential-access, attack.defense-impairment, attack.t1556.006
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Network Zone Deactivated or Deleted
+
+`9f308120-69ed-4506-abde-ac6da81f4310` · [`rules/okta/okta_network_zone_deactivated_or_deleted.yml`](../rules/okta/okta_network_zone_deactivated_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an Network Zone is Deactivated or Deleted.
+
+**Fires when** `eventType` is one of `zone.deactivate`, `zone.delete`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Policy Rule Modified or Deleted
+
+`0c97c1d3-4057-45c9-b148-1de94b631931` · [`rules/okta/okta_policy_rule_modified_or_deleted.yml`](../rules/okta/okta_policy_rule_modified_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an Policy Rule is Modified or Deleted.
+
+**Fires when** `eventType` is one of `policy.rule.update`, `policy.rule.delete`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Security Threat Detected
+
+`5c82f0b9-3c6d-477f-a318-0e14a1df73e0` · [`rules/okta/okta_security_threat_detected.yml`](../rules/okta/okta_security_threat_detected.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when an security threat is detected in Okta.
+
+**Fires when** `eventType` is `security.threat.detected`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.command-and-control
+
+- <https://help.okta.com/oie/en-us/content/topics/security/threat-insight/configure-threatinsight-system-log.htm>
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Sign-In Failure
+
+`6d2f8a13-4b5e-4c70-9e81-0a1b2c3d4e5f` · [`rules/okta/signin_failure.yml`](../rules/okta/signin_failure.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+A failed sign-in to Okta (`user.session.start` with outcome FAILURE). Okta is the front door to everything federated behind it, so credential failures here are the precursor to the rest. Deliberately medium: one mistyped password is not an incident, and this earns its keep by volume and by correlation rather than alone. Unlike the SigmaHQ `Password In The AlternateId Field` rule it fires on every failed sign-in, not only on a password typed into the username box.
+
+**Fires when** `source` is `okta` and `eventType` is `user.session.start` and `outcome.result` is `FAILURE`
+
+**Likely false positives**
+
+- A user mistyping a password, which is why this is not high.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Unauthorized Access to App
+
+`6cc2b61b-d97e-42ef-a9dd-8aa8dc951657` · [`rules/okta/okta_unauthorized_access_to_app.yml`](../rules/okta/okta_unauthorized_access_to_app.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when unauthorized access to app occurs.
+
+**Fires when** `displayMessage` is `User attempted unauthorized access to app`
+
+**Likely false positives**
+
+- User might of believe that they had access.
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta User Account Locked Out
+
+`14701da0-4b0f-4ee6-9c95-2ffb4e73bb9a` · [`rules/okta/okta_user_account_locked_out.yml`](../rules/okta/okta_user_account_locked_out.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when an user account is locked out.
+
+**Fires when** `displayMessage` is `Max sign in attempts exceeded`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact, attack.t1531
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🔵 low — Okta Policy Modified or Deleted
+
+`1667a172-ed4c-463c-9969-efd92195319a` · [`rules/okta/okta_policy_modified_or_deleted.yml`](../rules/okta/okta_policy_modified_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an Okta policy is modified or deleted.
+
+**Fires when** `eventType` is one of `policy.lifecycle.update`, `policy.lifecycle.delete`
+
+**Likely false positives**
+
+- Okta Policies being modified or deleted may be performed by a system administrator.
+- Verify whether the user identity, user agent, and/or hostname should be making changes in your environment.
+- Okta Policies modified or deleted from unfamiliar users should be investigated. If known behavior is causing false positives, it can be exempted from the rule.
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### ⚪ informational — New Okta User Created
+
+`b6c718dd-8f53-4b9f-98d8-93fdca966969` · [`rules/okta/okta_user_created.yml`](../rules/okta/okta_user_created.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects new user account creation
+
+**Fires when** `eventType` is `user.lifecycle.create`
+
+**Likely false positives**
+
+- Legitimate and authorized user creation
+
+**ATT&CK** attack.credential-access
+
+- <https://developer.okta.com/docs/reference/api/event-types/>
 
 ---
 

@@ -54,7 +54,7 @@ another lane rather than evaluating the wrong rules against it. The lane list
 and layout are specified in aws-siem:
 [`docs/contracts/filtered-object-layout.md`](https://github.com/samma-io/aws-siem/blob/main/docs/contracts/filtered-object-layout.md),
 [`docs/contracts/lane-names.md`](https://github.com/samma-io/aws-siem/blob/main/docs/contracts/lane-names.md).
-Current lanes: `alb`, `aws`, `cloudflare`, `dns`, `gcp`, `github`, `entra`, `m365`, `onepassword`, `slack`, `workspace`.
+Current lanes: `alb`, `aws`, `cloudflare`, `dns`, `gcp`, `github`, `entra`, `m365`, `okta`, `onepassword`, `slack`, `workspace`.
 Five more lanes exist only on the NATS transport: `k8s` (Kubernetes audit
 events), `scanner` (Samma scanner findings), `wazuh` (Wazuh alerts) and `osquery`
 (osquery-client results) on `samma.logs.<lane>` in `SIEM_LOGS`, and `traefik`
@@ -152,7 +152,7 @@ Every problem is reported in one error at start.
 
 | Var | Required | Default | Purpose |
 |---|---|---|---|
-| `ENGINE_LOG_SOURCE` | yes | -- | lane: `alb`\|`aws`\|`cloudflare`\|`dns`\|`gcp`\|`github`\|`entra`\|`m365`\|`onepassword`\|`slack`\|`workspace`, or on NATS only `k8s`\|`scanner`\|`wazuh`\|`osquery` |
+| `ENGINE_LOG_SOURCE` | yes | -- | lane: `alb`\|`aws`\|`cloudflare`\|`dns`\|`gcp`\|`github`\|`entra`\|`m365`\|`okta`\|`onepassword`\|`slack`\|`workspace`, or on NATS only `k8s`\|`scanner`\|`wazuh`\|`osquery` |
 | `ENGINE_TRANSPORT` | no | `sqs` | `sqs` (AWS: S3 notifications) or `nats` (Kubernetes: records on JetStream) |
 | `ENGINE_QUEUE_URL` | sqs | -- | the lane's `filtered-<lane>` queue |
 | `ENGINE_ALERT_QUEUE_URL` | sqs | -- | the shared `detections-alerts` queue |

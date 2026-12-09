@@ -78,6 +78,15 @@ which is the vendor-native shape plus a `source` field:
   `Parameters[]`, ThreatIntelligence `Directionality`/`DeliveryAction`). Every
   rule pins `feed`. Test events are synthetic until a tenant is connected.
 
+- **okta** — the Okta System Log (`GET /api/v1/logs`) as written by the
+  ingester's okta source: Okta's own camelCase LogEvent (`eventType`,
+  `displayMessage`, `outcome.result`, `outcome.reason`, `actor.alternateId`,
+  `securityContext.isProxy`, `debugContext.debugData.*`, `target[]` -- an
+  array, null when absent) plus `source`, `feed` (always `systemlog`),
+  `event_time`, `actor_email`. Single feed, so rules need not pin `feed`;
+  SigmaHQ's Okta rules use these names and import unchanged. The test events
+  are synthetic until an org is connected.
+
 - **k8s** — Kubernetes audit events (`audit.k8s.io/v1` `Event`), one per
   message on `samma.logs.k8s` (NATS transport only): `kind`, `verb`,
   `requestURI`, `user.username`, `impersonatedUser.username` (present only on an
