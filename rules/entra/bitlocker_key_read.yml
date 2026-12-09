@@ -1,0 +1,28 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_ad_bitlocker_key_retrieval.yml
+#   upstream author: Michael Epping
+# See sigma-config.yml for the field correspondence.
+title: Entra BitLocker Key Read
+id: a0413867-daf3-43dd-9245-734b3a787942
+status: experimental
+description: A BitLocker recovery key was read from Entra. A recovery key unlocks a disk, so reads should
+  be rare and attributable.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_ad_bitlocker_key_retrieval.yml
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1552
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    category: KeyManagement
+    activityDisplayName: Read BitLocker key
+  condition: selection
+falsepositives:
+- Help desk recovering a locked laptop.

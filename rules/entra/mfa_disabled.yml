@@ -1,0 +1,28 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_mfa_disabled.yml
+#   upstream author: @ionsor
+# See sigma-config.yml for the field correspondence.
+title: Entra Strong Authentication Disabled
+id: 7ea78478-a4f9-42a6-9dcd-f861816122bf
+status: experimental
+description: Strong (multi-factor) authentication was disabled for a user, and it succeeded. Disabling
+  MFA is how an attacker with a password makes the account usable.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_mfa_disabled.yml
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1556.006
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    activityDisplayName: Disable Strong Authentication
+    result: success
+  condition: selection
+falsepositives:
+- An admin resetting a user's MFA after a lost phone.

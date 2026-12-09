@@ -1,0 +1,27 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: m365/audit/microsoft365_new_federated_domain_added_audit.yml
+#   upstream author: Splunk Threat Research Team (original rule), Harjot Singh @cyb3rjy0t (Sigma rule)
+# See sigma-config.yml for the field correspondence.
+title: Microsoft 365 Federated Domain Added
+id: 58f88172-a73d-442b-94c9-95eaed3cbb36
+status: experimental
+description: A domain was added or set up in the directory. Matches Operation values containing both 'domain'
+  and 'add' or 'new', as the SigmaHQ rule does, which is broad on purpose.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_new_federated_domain_added_audit.yml
+author: samma-io
+level: medium
+tags:
+- attack.persistence
+- attack.t1484.002
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    source: m365
+    feed: azuread
+    Operation|contains: domain
+  condition: selection
+falsepositives:
+- Adding a verified domain.

@@ -1,0 +1,26 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_service_principal_removed.yml
+#   upstream author: Austin Songer
+# See sigma-config.yml for the field correspondence.
+title: Entra Service Principal Removed
+id: 448fd1ea-2116-4c62-9cde-a92d120e0f08
+status: experimental
+description: A service principal was removed.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_service_principal_removed.yml
+author: samma-io
+level: medium
+tags:
+- attack.defense_evasion
+- attack.t1070
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    activityDisplayName: Remove service principal
+  condition: selection
+falsepositives:
+- Application clean-up.

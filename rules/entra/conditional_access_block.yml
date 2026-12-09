@@ -1,0 +1,29 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/signin_logs/azure_conditional_access_failure.yml
+#   upstream author: Yochana Henderson
+# See sigma-config.yml for the field correspondence.
+title: Entra Sign-In Blocked By Conditional Access
+id: b4a6d707-9430-4f5f-af68-0337f52d5c42
+status: experimental
+description: A sign-in was blocked because a Conditional Access policy was not satisfied (AADSTS53003).
+  The control worked; the interest is who is knocking, from where. SigmaHQ rates one variant high; medium
+  here because a block is the policy doing its job.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_user_login_blocked_by_conditional_access.yml
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_conditional_access_failure.yml
+author: samma-io
+level: medium
+tags:
+- attack.initial_access
+- attack.t1078
+logsource:
+  product: entra
+  service: signins
+detection:
+  selection:
+    source: entra
+    feed: signins
+    status.errorCode: 53003
+  condition: selection
+falsepositives:
+- Users on an unmanaged device or outside an allowed location.

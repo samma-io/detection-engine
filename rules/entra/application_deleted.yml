@@ -1,0 +1,29 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_application_deleted.yml
+#   upstream author: Austin Songer
+# See sigma-config.yml for the field correspondence.
+title: Entra Application Deleted
+id: 410d2a41-1e6d-452f-85e5-abdd8257a823
+status: experimental
+description: An application (or administrative unit) was deleted or hard-deleted.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_application_deleted.yml
+author: samma-io
+level: medium
+tags:
+- attack.defense_evasion
+- attack.t1578
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    activityDisplayName:
+    - Delete application
+    - Hard Delete application
+    - Delete administrative unit
+  condition: selection
+falsepositives:
+- Routine app clean-up.

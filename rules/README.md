@@ -60,6 +60,24 @@ which is the vendor-native shape plus a `source` field:
   `TestRules_MultiFeedLanesPinTheFeed` enforces it. The reference shapes are
   the golden files in samma-io/ingester `internal/source/cloudflare/golden/`.
 
+- **entra** — Microsoft Entra ID logs from Graph via the ingester's entra
+  source, two feeds told apart by `feed`: `signins` (`auditLogs/signIns`:
+  `status.errorCode` -- a number, the AADSTS code without its prefix --,
+  `userPrincipalName`, `appDisplayName`, `ipAddress`, `userAgent`,
+  `clientAppUsed`, `conditionalAccessStatus`, `riskState`,
+  `authenticationRequirement`, `deviceDetail.*`, `location.*`) and `audits`
+  (`auditLogs/directoryAudits`: `activityDisplayName`, `category`,
+  `loggedByService`, `result`, `operationType`, `initiatedBy.user.*`,
+  `targetResources[]`). Graph's camelCase names, not the Azure Monitor
+  diagnostic names SigmaHQ uses; see `rules/entra/sigma-config.yml` for the
+  correspondence. Every rule pins `feed`.
+- **m365** — the Microsoft 365 unified audit log (Office 365 Management
+  Activity API) via the ingester's m365 source, feeds `azuread`, `exchange`,
+  `sharepoint`, `general`. PascalCase: `Operation`, `Workload`, `ResultStatus`,
+  `UserId`, `ClientIP`, `ObjectId`, plus each workload's own fields (Exchange
+  `Parameters[]`, ThreatIntelligence `Directionality`/`DeliveryAction`). Every
+  rule pins `feed`. Test events are synthetic until a tenant is connected.
+
 - **okta** — the Okta System Log (`GET /api/v1/logs`) as written by the
   ingester's okta source: Okta's own camelCase LogEvent (`eventType`,
   `displayMessage`, `outcome.result`, `outcome.reason`, `actor.alternateId`,

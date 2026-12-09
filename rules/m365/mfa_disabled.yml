@@ -1,0 +1,27 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: m365/audit/microsoft365_disabling_mfa.yml
+#   upstream author: Splunk Threat Research Team (original rule), Harjot Singh @cyb3rjy0t (Sigma rule)
+# See sigma-config.yml for the field correspondence.
+title: Microsoft 365 Strong Authentication Disabled
+id: 60de9b57-dc4d-48b9-a6a0-b39e0469f876
+status: experimental
+description: Strong (multi-factor) authentication was disabled for a user, as the unified audit log records
+  it.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_disabling_mfa.yml
+author: samma-io
+level: high
+tags:
+- attack.credential_access
+- attack.t1556.006
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    source: m365
+    feed: azuread
+    Operation|contains: Disable Strong Authentication.
+  condition: selection
+falsepositives:
+- An admin resetting a user's MFA.

@@ -1,0 +1,45 @@
+# Hand-written, SYNTHETIC events (no live tenant was available), shaped after the
+# ingester's golden records for this lane and the vendor's documented schema.
+# Replace with records from a real tenant once the lane has traffic.
+- name: a Conditional Access block fires
+  expected: true
+  event:
+    source: entra
+    feed: signins
+    event_time: '2026-09-03T09:20:00Z'
+    actor_email: example.person@example.com
+    id: aaaaaaaa-0000-4000-8000-00000000000a
+    createdDateTime: '2026-09-03T09:20:00Z'
+    userPrincipalName: example.person@example.com
+    appDisplayName: Azure Portal
+    ipAddress: 203.0.113.10
+    clientAppUsed: Browser
+    conditionalAccessStatus: notApplied
+    riskState: none
+    status:
+      errorCode: 53003
+    userAgent: Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/130.0
+    authenticationRequirement: singleFactorAuthentication
+    _source: entra
+    _partition: signins
+- name: success does not
+  expected: false
+  event:
+    source: entra
+    feed: signins
+    event_time: '2026-09-03T09:20:00Z'
+    actor_email: example.person@example.com
+    id: aaaaaaaa-0000-4000-8000-00000000000a
+    createdDateTime: '2026-09-03T09:20:00Z'
+    userPrincipalName: example.person@example.com
+    appDisplayName: Azure Portal
+    ipAddress: 203.0.113.10
+    clientAppUsed: Browser
+    conditionalAccessStatus: notApplied
+    riskState: none
+    status:
+      errorCode: 0
+    userAgent: Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101 Firefox/130.0
+    authenticationRequirement: singleFactorAuthentication
+    _source: entra
+    _partition: signins

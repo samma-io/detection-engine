@@ -1,0 +1,28 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_owner_removed_from_application_or_service_principal.yml
+#   upstream author: Austin Songer
+# See sigma-config.yml for the field correspondence.
+title: Entra Owner Removed From Application Or Service Principal
+id: 636e30d5-3736-42ea-96b1-e6e2f8429fd6
+status: experimental
+description: An owner was removed from an application or service principal.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_owner_removed_from_application_or_service_principal.yml
+author: samma-io
+level: medium
+tags:
+- attack.persistence
+- attack.t1098
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    activityDisplayName:
+    - Remove owner from service principal
+    - Remove owner from application
+  condition: selection
+falsepositives:
+- Ownership hand-over.

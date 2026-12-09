@@ -57,6 +57,13 @@ var registry = map[string]Source{
 	// than by separate queues, because they share a bucket and a notification.
 	"onepassword": {Name: "onepassword", ConfigFile: "sigma-config.yml"},
 
+	// entra is Microsoft Entra ID sign-in and directory audit logs (Graph),
+	// feeds signins and audits; m365 is the Microsoft 365 unified audit log
+	// (Management Activity API), feeds azuread, exchange, sharepoint and
+	// general. Both are written by the ingester's entra and m365 sources.
+	"entra": {Name: "entra", ConfigFile: "sigma-config.yml"},
+	"m365":  {Name: "m365", ConfigFile: "sigma-config.yml"},
+
 	// okta is the Okta System Log, written by the ingester's okta source: one
 	// feed (systemlog), one LogEvent per record.
 	"okta": {Name: "okta", ConfigFile: "sigma-config.yml"},

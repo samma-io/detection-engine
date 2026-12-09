@@ -1,0 +1,29 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: m365/audit/microsoft365_suspicious_email_delivered.yml
+#   upstream author: Marco Pedrinazzi (@pedrinazziM) (InTheCyber)
+# See sigma-config.yml for the field correspondence.
+title: Microsoft 365 Suspicious Email Delivered
+id: 3569aefd-e535-4391-8c18-24bd01a21eaf
+status: experimental
+description: Defender for Office 365 threat intelligence recorded an inbound mail that was delivered rather
+  than blocked.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_suspicious_email_delivered.yml
+author: samma-io
+level: medium
+tags:
+- attack.initial_access
+- attack.t1566
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    source: m365
+    feed: general
+    Workload: ThreatIntelligence
+    Operation: TIMailData
+    Directionality: Inbound
+  condition: selection
+falsepositives:
+- Mail later judged benign.
