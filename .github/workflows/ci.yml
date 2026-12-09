@@ -28,6 +28,8 @@ jobs:
         run: go test -run 'TestRules_' -v ./internal/rulecheck/
       - name: rule catalogue is up to date
         run: go run ./hack/rulesdoc -root . -check
+      - name: publish script test
+        run: hack/test-publish-rules.sh
 
   scrub:
     name: scrub-check

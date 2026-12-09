@@ -1,0 +1,91 @@
+name: publish-rules
+
+# Publishes the rule lanes to samma.io as signed bundles (hack/publish-rules.sh).
+#
+#   git tag rules-2026.12.08-1 && git push origin rules-2026.12.08-1
+#
+# The part after "rules-" is the version. It is immutable on samma.io per lane, so a re-run of
+# the same tag publishes only the lanes that are missing. Lanes with no change under
+# rules/<lane>/ since the previous rules-* tag are skipped.
+#
+# Needs: secret RULES_SIGNING_KEY (Ed25519 private key, PEM), secret SIEM_PUBLISH_TOKEN, and
+# repository variable SAMMA_URL (https base URL). See docs/PUBLISH-RULES.md. Without them the
+# job fails: a release that silently publishes nothing is worse than a red run.
+
+on:
+  push:
+    tags: ["rules-*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (the part after rules-)"
+        required: true
+      dry_run:
+        description: "Build and report only, publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-rules
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: gate (same checks as ci)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: the ref is on main
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::rules are only published from a commit on main"; exit 1; }
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: test (race)
+        run: go test -race ./...
+      - name: rulecheck
+        run: go test -run 'TestRules_' -v ./internal/rulecheck/
+      - name: rule catalogue is up to date
+        run: go run ./hack/rulesdoc -root . -check
+      - name: scrub
+        run: ./hack/scrub-check.sh .
+      - name: publish script test
+        run: hack/test-publish-rules.sh
+
+  publish:
+    needs: [gate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: work out version and previous release
+        id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = tag ]; then
+            version=${GITHUB_REF_NAME#rules-}
+          else
+            version=$INPUT_VERSION
+          fi
+          prev=$(git tag --list 'rules-*' --sort=-v:refname | grep -vx "rules-$version" | head -1 || true)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "since=$prev" >> "$GITHUB_OUTPUT"
+          echo "version $version, previous release tag: ${prev:-none}"
+      - name: publish
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          SINCE: ${{ steps.v.outputs.since }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+          SAMMA_URL: ${{ vars.SAMMA_URL }}
+          SIEM_PUBLISH_TOKEN: ${{ secrets.SIEM_PUBLISH_TOKEN }}
+          RULES_SIGNING_KEY: ${{ secrets.RULES_SIGNING_KEY }}
+        run: hack/publish-rules.sh
