@@ -160,6 +160,8 @@ var feedPinningLanes = map[string]string{
 	"slack":       "accesslogs and integrationlogs share no fields at all",
 	"onepassword": "itemusages, signinattempts and auditevents overlap on action and uuid",
 	"cloudflare":  "audit, access and firewall all carry `action` with unrelated meanings",
+	"entra":       "signins and audits share almost no fields, and a rule must not match the wrong feed",
+	"m365":        "azuread, exchange, sharepoint and general all carry Operation with unrelated meanings",
 }
 
 // TestRules_MultiFeedLanesPinTheFeed enforces what those configs already say.

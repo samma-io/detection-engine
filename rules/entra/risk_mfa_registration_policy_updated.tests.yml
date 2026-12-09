@@ -1,0 +1,49 @@
+# Hand-written, SYNTHETIC events (no live tenant was available), shaped after the
+# ingester's golden records for this lane and the vendor's documented schema.
+# Replace with records from a real tenant once the lane has traffic.
+- name: a policy update fires
+  expected: true
+  event:
+    source: entra
+    feed: audits
+    event_time: '2026-09-03T09:45:10Z'
+    actor_email: admin@example.com
+    id: Directory_11111111-0000-4000-8000-00000000000a_ABCDE_123456
+    category: Policy
+    result: success
+    activityDisplayName: Update User Risk and MFA Registration Policy
+    activityDateTime: '2026-09-03T09:45:10Z'
+    loggedByService: AAD Management UX
+    operationType: Update
+    initiatedBy:
+      user:
+        userPrincipalName: admin@example.com
+        ipAddress: 198.51.100.7
+    targetResources:
+    - type: User
+      userPrincipalName: someone@example.com
+    _source: entra
+    _partition: audits
+- name: another policy update does not
+  expected: false
+  event:
+    source: entra
+    feed: audits
+    event_time: '2026-09-03T09:45:10Z'
+    actor_email: admin@example.com
+    id: Directory_11111111-0000-4000-8000-00000000000a_ABCDE_123456
+    category: Policy
+    result: success
+    activityDisplayName: Update policy
+    activityDateTime: '2026-09-03T09:45:10Z'
+    loggedByService: AAD Management UX
+    operationType: Update
+    initiatedBy:
+      user:
+        userPrincipalName: admin@example.com
+        ipAddress: 198.51.100.7
+    targetResources:
+    - type: User
+      userPrincipalName: someone@example.com
+    _source: entra
+    _partition: audits

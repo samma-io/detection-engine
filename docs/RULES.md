@@ -1,6 +1,6 @@
 # Detection rules
 
-**163 rules across 23 log sources.**
+**189 rules across 25 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -56,12 +56,14 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`certmanager`](#certmanager) | – | 2 | 3 | – | – | **5** |
 | [`cloudflare`](#cloudflare) | – | 1 | 1 | – | – | **2** |
 | [`dns`](#dns) | – | – | 2 | – | – | **2** |
+| [`entra`](#entra) | – | 5 | 16 | – | – | **21** |
 | [`falco`](#falco) | – | 1 | 2 | 1 | – | **4** |
 | [`gatekeeper`](#gatekeeper) | – | – | 1 | 1 | – | **2** |
 | [`gcp`](#gcp) | 1 | 1 | – | 1 | – | **3** |
 | [`github`](#github) | 1 | 2 | – | – | – | **3** |
 | [`k8s`](#k8s) | 8 | 11 | 5 | 3 | – | **27** |
 | [`keycloak`](#keycloak) | – | 1 | 5 | 2 | – | **8** |
+| [`m365`](#m365) | – | 1 | 4 | – | – | **5** |
 | [`mail`](#mail) | – | 2 | 2 | 1 | – | **5** |
 | [`onepassword`](#onepassword) | – | 2 | 1 | – | – | **3** |
 | [`openappsec`](#openappsec) | – | 1 | 1 | – | – | **2** |
@@ -73,7 +75,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`trivy`](#trivy) | – | 2 | 2 | – | – | **4** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **65** | **57** | **28** | **0** | **163** |
+| **Total** | **13** | **71** | **77** | **28** | **0** | **189** |
 
 ---
 
@@ -1233,6 +1235,390 @@ Something inside the VPC asked internal DNS for the address of a public resolver
 
 ---
 
+## entra
+
+### 🟠 high — Entra Device Registration Policy Changed
+
+`9494bff8-959f-4440-bbce-fb87a208d517` · [`rules/entra/device_registration_policy_changed.yml`](../rules/entra/device_registration_policy_changed.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+The device registration policy was changed. It decides who may register or join devices, and a device is a way past device-based Conditional Access.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `category` is `Policy` and `activityDisplayName` is `Set device registration policies`
+
+**Likely false positives**
+
+- Planned tenant configuration.
+
+**ATT&CK** attack.persistence, attack.t1098
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_ad_device_registration_policy_changes.yml>
+
+### 🟠 high — Entra Discovery Using AzureHound
+
+`35b781cc-1a08-4a5a-80af-42fd7c315c6b` · [`rules/entra/azurehound_discovery.yml`](../rules/entra/azurehound_discovery.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A successful sign-in whose user agent contains azurehound. AzureHound enumerates an Entra tenant and its Azure resources to map attack paths; its default user agent is its name.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `userAgent` contains `azurehound` and `status.errorCode` is `0`
+
+**Likely false positives**
+
+- Authorised red-team or BloodHound Enterprise collection.
+
+**ATT&CK** attack.discovery, attack.t1087.004
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_ad_azurehound_discovery.yml>
+
+### 🟠 high — Entra Global Administrator Elevated Access To Azure Resources
+
+`ca9bf243-465e-494a-9e54-bf9fc239057d` · [`rules/entra/azure_access_elevated.yml`](../rules/entra/azure_access_elevated.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A user elevated their access to User Access Administrator for all Azure resources in the tenant. That grants control over every subscription, and legitimate use is rare.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `category` is `AzureRBACRoleManagementElevateAccess` and `activityDisplayName` is `User has elevated their access to User Access Administrator for their Azure Resources`
+
+**Likely false positives**
+
+- Break-glass use.
+
+**ATT&CK** attack.privilege_escalation, attack.t1548
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_subscription_permissions_elevation_via_auditlogs.yml>
+
+### 🟠 high — Entra Risky Sign-In Succeeded
+
+`a5d9b8c1-3e47-4f62-8b10-2c6d7e8f9a01` · [`rules/entra/risky_signin_succeeded.yml`](../rules/entra/risky_signin_succeeded.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in that Identity Protection marked at risk or confirmed compromised nonetheless succeeded (riskState atRisk or confirmedCompromised, error code 0). The compensating controls did not stop it; someone should look at the account now.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `riskState` is one of `atRisk`, `confirmedCompromised` and `status.errorCode` is `0`
+
+**Likely false positives**
+
+- A user who passed a risk-based MFA prompt and whose risk is not yet remediated.
+
+**ATT&CK** attack.initial_access, attack.t1078
+
+- <https://learn.microsoft.com/graph/api/resources/signin>
+
+### 🟠 high — Entra User Risk And MFA Registration Policy Updated
+
+`d4c7758e-9417-4f2e-9109-6125d66dabef` · [`rules/entra/risk_mfa_registration_policy_updated.yml`](../rules/entra/risk_mfa_registration_policy_updated.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+The Identity Protection user-risk and MFA registration policy was updated; loosening it removes the controls that react to risky sign-ins.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `loggedByService` is `AAD Management UX` and `category` is `Policy` and `activityDisplayName` is `Update User Risk and MFA Registration Policy`
+
+**Likely false positives**
+
+- Planned tuning.
+
+**ATT&CK** attack.defense_evasion, attack.t1562
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_update_risk_and_mfa_registration_policy.yml>
+
+### 🟡 medium — Entra Account Locked Out
+
+`2b7d6fc0-71ac-4cf7-8ed1-b5788ee5257a` · [`rules/entra/account_lockout.yml`](../rules/entra/account_lockout.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in was refused because the account is locked (AADSTS50053), by Smart Lockout after repeated bad passwords. Lockout is what a password spray or brute force against one account looks like from the defender's side.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is `50053`
+
+**Likely false positives**
+
+- A user who forgot their password and kept trying.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_account_lockout.yml>
+
+### 🟡 medium — Entra Application Deleted
+
+`410d2a41-1e6d-452f-85e5-abdd8257a823` · [`rules/entra/application_deleted.yml`](../rules/entra/application_deleted.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+An application (or administrative unit) was deleted or hard-deleted.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is one of `Delete application`, `Hard Delete application`, `Delete administrative unit`
+
+**Likely false positives**
+
+- Routine app clean-up.
+
+**ATT&CK** attack.defense_evasion, attack.t1578
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_application_deleted.yml>
+
+### 🟡 medium — Entra BitLocker Key Read
+
+`a0413867-daf3-43dd-9245-734b3a787942` · [`rules/entra/bitlocker_key_read.yml`](../rules/entra/bitlocker_key_read.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A BitLocker recovery key was read from Entra. A recovery key unlocks a disk, so reads should be rare and attributable.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `category` is `KeyManagement` and `activityDisplayName` is `Read BitLocker key`
+
+**Likely false positives**
+
+- Help desk recovering a locked laptop.
+
+**ATT&CK** attack.credential_access, attack.t1552
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_ad_bitlocker_key_retrieval.yml>
+
+### 🟡 medium — Entra Device No Longer Managed Or Compliant
+
+`542b9912-c01f-4e3f-89a8-014c48cdca7d` · [`rules/entra/device_no_longer_managed.yml`](../rules/entra/device_no_longer_managed.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A device stopped being managed or compliant, which can quietly take it out of the scope of Conditional Access.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is one of `Device no longer compliant`, `Device no longer managed`
+
+**Likely false positives**
+
+- Devices being retired or re-enrolled.
+
+**ATT&CK** attack.defense_evasion, attack.t1562
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_device_no_longer_managed_or_compliant.yml>
+
+### 🟡 medium — Entra Domain Federation Settings Modified
+
+`352a54e1-74ba-4929-9d47-8193d67aba1e` · [`rules/entra/federation_settings_modified.yml`](../rules/entra/federation_settings_modified.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Federation settings on a domain were set. Pointing a domain at an attacker-controlled identity provider lets them mint tokens for any user of that domain.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is `Set federation settings on domain`
+
+**Likely false positives**
+
+- Planned federation changes.
+
+**ATT&CK** attack.persistence, attack.t1484.002
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_federation_modified.yml>
+
+### 🟡 medium — Entra Member Added To Directory Role
+
+`e2f3a4b5-6c7d-4e8f-9a0b-1c2d3e4f5a66` · [`rules/entra/role_member_added.yml`](../rules/entra/role_member_added.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A member (permanent or eligible) was added to a directory role. Role grants are the shortest route to control of a tenant. The role itself sits in targetResources, which this engine cannot match element-wise, so triage reads the role from the alert's record.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `category` is `RoleManagement` and `activityDisplayName` is one of `Add member to role`, `Add eligible member to role`
+
+**Likely false positives**
+
+- Every planned role assignment.
+
+**ATT&CK** attack.privilege_escalation, attack.t1098.003
+
+- <https://learn.microsoft.com/graph/api/resources/directoryaudit>
+
+### 🟡 medium — Entra Multifactor Authentication Interrupted
+
+`5496ff55-42ec-4369-81cb-00f417029e25` · [`rules/entra/mfa_interrupted.yml`](../rules/entra/mfa_interrupted.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in stopped at the second factor: strong authentication required (AADSTS50074) or failed during the strong authentication request (AADSTS500121). A correct password followed by a failed or abandoned prompt is the signature of MFA fatigue and of stolen credentials meeting a second factor.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is one of `50074`, `500121`
+
+**Likely false positives**
+
+- A user ignoring or fumbling a prompt.
+
+**ATT&CK** attack.credential_access, attack.t1621
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_mfa_interrupted.yml>
+
+### 🟡 medium — Entra Owner Removed From Application Or Service Principal
+
+`636e30d5-3736-42ea-96b1-e6e2f8429fd6` · [`rules/entra/app_owner_removed.yml`](../rules/entra/app_owner_removed.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+An owner was removed from an application or service principal.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is one of `Remove owner from service principal`, `Remove owner from application`
+
+**Likely false positives**
+
+- Ownership hand-over.
+
+**ATT&CK** attack.persistence, attack.t1098
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_owner_removed_from_application_or_service_principal.yml>
+
+### 🟡 medium — Entra Service Principal Created
+
+`0ddcff6d-d262-40b0-804b-80eb592de8e3` · [`rules/entra/service_principal_created.yml`](../rules/entra/service_principal_created.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A service principal was added. A new service principal is a new non-human identity, and a common persistence mechanism.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is `Add service principal`
+
+**Likely false positives**
+
+- Every enterprise application consent creates one.
+
+**ATT&CK** attack.persistence, attack.t1136.003
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_service_principal_created.yml>
+
+### 🟡 medium — Entra Service Principal Removed
+
+`448fd1ea-2116-4c62-9cde-a92d120e0f08` · [`rules/entra/service_principal_removed.yml`](../rules/entra/service_principal_removed.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A service principal was removed.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is `Remove service principal`
+
+**Likely false positives**
+
+- Application clean-up.
+
+**ATT&CK** attack.defense_evasion, attack.t1070
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_service_principal_removed.yml>
+
+### 🟡 medium — Entra Sign-In Blocked By Conditional Access
+
+`b4a6d707-9430-4f5f-af68-0337f52d5c42` · [`rules/entra/conditional_access_block.yml`](../rules/entra/conditional_access_block.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in was blocked because a Conditional Access policy was not satisfied (AADSTS53003). The control worked; the interest is who is knocking, from where. SigmaHQ rates one variant high; medium here because a block is the policy doing its job.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is `53003`
+
+**Likely false positives**
+
+- Users on an unmanaged device or outside an allowed location.
+
+**ATT&CK** attack.initial_access, attack.t1078
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_user_login_blocked_by_conditional_access.yml>
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_conditional_access_failure.yml>
+
+### 🟡 medium — Entra Sign-In Failure (Invalid Password)
+
+`c0e7a1d2-5b38-4a94-9f16-7d8e9f0a1b22` · [`rules/entra/signin_failure.yml`](../rules/entra/signin_failure.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in failed with an invalid username or password (AADSTS50126). Entra is the front door to everything federated behind it, so credential failures here are the precursor to the rest. Deliberately medium: one mistyped password is not an incident, and this earns its keep by volume and correlation.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is `50126`
+
+**Likely false positives**
+
+- A user mistyping a password, which is why this is not high.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+- <https://learn.microsoft.com/entra/identity-platform/reference-error-codes>
+
+### 🟡 medium — Entra Sign-In To A Disabled Account
+
+`4afac85c-224a-4dd7-b1af-8da40e1c60bd` · [`rules/entra/account_disabled_or_blocked.yml`](../rules/entra/account_disabled_or_blocked.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in was attempted against a disabled account (AADSTS50057). Merges the SigmaHQ 'Account Disabled or Blocked for Sign in Attempts' and 'Login to Disabled Account' rules, which differ only in how they spell the failure text.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is `50057`
+
+**Likely false positives**
+
+- A departed employee's devices still retrying; a user returning from leave before re-enablement.
+
+**ATT&CK** attack.initial_access, attack.t1078
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_login_to_disabled_account.yml>
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_blocked_account_attempt.yml>
+
+### 🟡 medium — Entra Strong Authentication Disabled
+
+`7ea78478-a4f9-42a6-9dcd-f861816122bf` · [`rules/entra/mfa_disabled.yml`](../rules/entra/mfa_disabled.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Strong (multi-factor) authentication was disabled for a user, and it succeeded. Disabling MFA is how an attacker with a password makes the account usable.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is `Disable Strong Authentication` and `result` is `success`
+
+**Likely false positives**
+
+- An admin resetting a user's MFA after a lost phone.
+
+**ATT&CK** attack.credential_access, attack.t1556.006
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_mfa_disabled.yml>
+
+### 🟡 medium — Entra Unusual Authentication Interruption
+
+`8366030e-7216-476b-9927-271d79f13cf3` · [`rules/entra/unusual_authentication_interruption.yml`](../rules/entra/unusual_authentication_interruption.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in was interrupted by a device or external security challenge: device authentication required (AADSTS50097), device authentication failed (AADSTS50155) or an external security challenge not satisfied (AADSTS50158).
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is one of `50097`, `50155`, `50158`
+
+**Likely false positives**
+
+- Unregistered devices; an external MFA provider timing out.
+
+**ATT&CK** attack.credential_access
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_unusual_authentication_interruption.yml>
+
+### 🟡 medium — Entra User Registered Security Info
+
+`4d78a000-ab52-4564-88a5-7ab5242b20c7` · [`rules/entra/security_info_registered.yml`](../rules/entra/security_info_registered.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A user registered a new authentication method. An attacker who has a password registers their own phone to keep the account.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `loggedByService` is `Authentication Methods` and `category` is `UserManagement` and `activityDisplayName` is `User registered security info`
+
+**Likely false positives**
+
+- Onboarding and phone changes.
+
+**ATT&CK** attack.persistence, attack.t1098.005
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_change_to_authentication_method.yml>
+
+---
+
 ## falco
 
 ### 🟠 high — Falco Critical Alert
@@ -2067,6 +2453,100 @@ A user changed or reset their password. Expected now and then; after a run of lo
 - Routine password changes.
 
 **ATT&CK** attack.persistence, attack.t1098
+
+---
+
+## m365
+
+### 🟠 high — Microsoft 365 Strong Authentication Disabled
+
+`60de9b57-dc4d-48b9-a6a0-b39e0469f876` · [`rules/m365/mfa_disabled.yml`](../rules/m365/mfa_disabled.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Strong (multi-factor) authentication was disabled for a user, as the unified audit log records it.
+
+**Fires when** `source` is `m365` and `feed` is `azuread` and `Operation` contains `Disable Strong Authentication.`
+
+**Likely false positives**
+
+- An admin resetting a user's MFA.
+
+**ATT&CK** attack.credential_access, attack.t1556.006
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_disabling_mfa.yml>
+
+### 🟡 medium — Microsoft 365 Federated Domain Added
+
+`58f88172-a73d-442b-94c9-95eaed3cbb36` · [`rules/m365/federated_domain_added_azuread.yml`](../rules/m365/federated_domain_added_azuread.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A domain was added or set up in the directory. Matches Operation values containing both 'domain' and 'add' or 'new', as the SigmaHQ rule does, which is broad on purpose.
+
+**Fires when** `source` is `m365` and `feed` is `azuread` and `Operation` contains `domain`
+
+**Likely false positives**
+
+- Adding a verified domain.
+
+**ATT&CK** attack.persistence, attack.t1484.002
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_new_federated_domain_added_audit.yml>
+
+### 🟡 medium — Microsoft 365 Federated Domain Added In Exchange
+
+`42127bdd-9133-474f-a6f1-97b6c08a4339` · [`rules/m365/federated_domain_added_exchange.yml`](../rules/m365/federated_domain_added_exchange.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Add-FederatedDomain was run in Exchange Online.
+
+**Fires when** `source` is `m365` and `feed` is `exchange` and `Workload` is `Exchange` and `Operation` is `Add-FederatedDomain`
+
+**Likely false positives**
+
+- Planned federation changes.
+
+**ATT&CK** attack.persistence, attack.t1484.002
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/exchange/microsoft365_new_federated_domain_added_exchange.yml>
+
+### 🟡 medium — Microsoft 365 Sign-In Failure
+
+`f1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f677` · [`rules/m365/signin_failure.yml`](../rules/m365/signin_failure.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A failed Entra sign-in as the unified audit log records it (Operation UserLoginFailed). Same event as the Entra lane's sign-in log, reached by the other route; deliberately medium for the reason given there.
+
+**Fires when** `source` is `m365` and `feed` is `azuread` and `Operation` is `UserLoginFailed`
+
+**Likely false positives**
+
+- A user mistyping a password.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+- <https://learn.microsoft.com/office/office-365-management-api/office-365-management-activity-api-schema>
+
+### 🟡 medium — Microsoft 365 Suspicious Email Delivered
+
+`3569aefd-e535-4391-8c18-24bd01a21eaf` · [`rules/m365/suspicious_email_delivered.yml`](../rules/m365/suspicious_email_delivered.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Defender for Office 365 threat intelligence recorded an inbound mail that was delivered rather than blocked.
+
+**Fires when** `source` is `m365` and `feed` is `general` and `Workload` is `ThreatIntelligence` and `Operation` is `TIMailData` and `Directionality` is `Inbound`
+
+**Likely false positives**
+
+- Mail later judged benign.
+
+**ATT&CK** attack.initial_access, attack.t1566
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_suspicious_email_delivered.yml>
 
 ---
 

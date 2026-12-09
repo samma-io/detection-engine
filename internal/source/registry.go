@@ -57,6 +57,13 @@ var registry = map[string]Source{
 	// than by separate queues, because they share a bucket and a notification.
 	"onepassword": {Name: "onepassword", ConfigFile: "sigma-config.yml"},
 
+	// entra is Microsoft Entra ID sign-in and directory audit logs (Graph),
+	// feeds signins and audits; m365 is the Microsoft 365 unified audit log
+	// (Management Activity API), feeds azuread, exchange, sharepoint and
+	// general. Both are written by the ingester's entra and m365 sources.
+	"entra": {Name: "entra", ConfigFile: "sigma-config.yml"},
+	"m365":  {Name: "m365", ConfigFile: "sigma-config.yml"},
+
 	// dns and alb were part of the aws lane until Vector gave them their own
 	// prefixes and queues. They are separate here for the same
 	// reason they are separate indexes: they carry different timestamp fields

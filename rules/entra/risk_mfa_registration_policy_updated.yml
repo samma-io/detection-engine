@@ -1,0 +1,29 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_update_risk_and_mfa_registration_policy.yml
+#   upstream author: Harjot Singh
+# See sigma-config.yml for the field correspondence.
+title: Entra User Risk And MFA Registration Policy Updated
+id: d4c7758e-9417-4f2e-9109-6125d66dabef
+status: experimental
+description: The Identity Protection user-risk and MFA registration policy was updated; loosening it removes
+  the controls that react to risky sign-ins.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_update_risk_and_mfa_registration_policy.yml
+author: samma-io
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1562
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    loggedByService: AAD Management UX
+    category: Policy
+    activityDisplayName: Update User Risk and MFA Registration Policy
+  condition: selection
+falsepositives:
+- Planned tuning.

@@ -1,0 +1,39 @@
+# Hand-written, SYNTHETIC events (no live tenant was available), shaped after the
+# ingester's golden records for this lane and the vendor's documented schema.
+# Replace with records from a real tenant once the lane has traffic.
+- name: a delivered inbound mail fires
+  expected: true
+  event:
+    source: m365
+    event_time: '2026-09-03T09:30:12Z'
+    actor_email: example.person@example.com
+    CreationTime: '2026-09-03T09:30:12'
+    Id: aaaaaaaa-1111-4111-8111-00000000000a
+    OrganizationId: 11111111-2222-4333-8444-55555555555a
+    UserId: example.person@example.com
+    ClientIP: 198.51.100.7
+    _source: m365
+    feed: general
+    Workload: ThreatIntelligence
+    Operation: TIMailData
+    Directionality: Inbound
+    DeliveryAction: Delivered
+    _partition: general
+- name: an inbound mail does not
+  expected: false
+  event:
+    source: m365
+    event_time: '2026-09-03T09:30:12Z'
+    actor_email: example.person@example.com
+    CreationTime: '2026-09-03T09:30:12'
+    Id: aaaaaaaa-1111-4111-8111-00000000000a
+    OrganizationId: 11111111-2222-4333-8444-55555555555a
+    UserId: example.person@example.com
+    ClientIP: 198.51.100.7
+    _source: m365
+    feed: general
+    Workload: ThreatIntelligence
+    Operation: TIMailData
+    Directionality: Outbound
+    DeliveryAction: Delivered
+    _partition: general

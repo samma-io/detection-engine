@@ -1,0 +1,27 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_service_principal_created.yml
+#   upstream author: Austin Songer
+# See sigma-config.yml for the field correspondence.
+title: Entra Service Principal Created
+id: 0ddcff6d-d262-40b0-804b-80eb592de8e3
+status: experimental
+description: A service principal was added. A new service principal is a new non-human identity, and a
+  common persistence mechanism.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_service_principal_created.yml
+author: samma-io
+level: medium
+tags:
+- attack.persistence
+- attack.t1136.003
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    activityDisplayName: Add service principal
+  condition: selection
+falsepositives:
+- Every enterprise application consent creates one.

@@ -1,0 +1,35 @@
+# sigma-go Config for the Entra lane.
+#
+# Two feeds share this prefix, told apart by Vector's `feed`: `signins`
+# (Microsoft Graph auditLogs/signIns) and `audits` (auditLogs/directoryAudits).
+# They share almost no fields, so every rule pins `feed`.
+#
+# Rules are written against Graph's own camelCase names, NOT the Azure Monitor
+# diagnostic schema that SigmaHQ's azure rules use (ResultType, OperationName,
+# properties.message, Category): a SigmaHQ rule imported unchanged would load,
+# report healthy and never fire. The correspondence used when porting a rule:
+#
+#   SigmaHQ (diagnostic log)     Graph (this lane)
+#   ResultType                   status.errorCode        (a number; 0 = success)
+#   userAgent                    userAgent
+#   OperationName/operationName  activityDisplayName     (feed audits)
+#   ActivityDisplayName          activityDisplayName
+#   Category                     category
+#   LoggedByService              loggedByService
+#   properties.result            result                  (success | failure)
+#
+# `status.errorCode` is the AADSTS number without its prefix (50126 is
+# AADSTS50126). `target` style arrays are `targetResources[]`; rules here avoid
+# matching inside them.
+title: filtered entra
+logsources:
+  entra_signins:
+    product: entra
+    service: signins
+    index: filtered-entra
+  entra_audits:
+    product: entra
+    service: audits
+    index: filtered-entra
+defaultindex: filtered-entra
+fieldmappings: {}

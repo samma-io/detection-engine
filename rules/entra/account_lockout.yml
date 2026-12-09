@@ -1,0 +1,28 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/signin_logs/azure_account_lockout.yml
+#   upstream author: AlertIQ
+# See sigma-config.yml for the field correspondence.
+title: Entra Account Locked Out
+id: 2b7d6fc0-71ac-4cf7-8ed1-b5788ee5257a
+status: experimental
+description: A sign-in was refused because the account is locked (AADSTS50053), by Smart Lockout after
+  repeated bad passwords. Lockout is what a password spray or brute force against one account looks like
+  from the defender's side.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_account_lockout.yml
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1110
+logsource:
+  product: entra
+  service: signins
+detection:
+  selection:
+    source: entra
+    feed: signins
+    status.errorCode: 50053
+  condition: selection
+falsepositives:
+- A user who forgot their password and kept trying.

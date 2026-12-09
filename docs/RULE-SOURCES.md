@@ -24,7 +24,8 @@ values. See `rules/README.md`.
 | **dns** (Route 53 Resolver) | `dns` | - | - | - |
 | **alb** (connection logs) | `alb` | - | - | - |
 | okta | not a lane | 21 | 50 (26) | - |
-| azure / m365 | not a lane | 123 / 19 | 143 / 48 | - |
+| **azure** (Entra ID sign-in and audit logs) | `entra` | 123 (azure total; 37 for signin/audit) | 143 | - |
+| **m365** | `m365` | 19 | 48 | - |
 | kubernetes | not a lane | 16 | 43 (22) | - |
 
 **A count in a corpus is not coverage until the schema matches.** Slack is the
@@ -32,6 +33,17 @@ canonical example: the vendor corpora that exist for it bind to the Enterprise
 Grid audit log, while a Business+ workspace receives only `team.accessLogs` and
 `team.integrationLogs`, which share no fields with it. Importing them would
 produce rules that can never fire. Check the schema per lane before counting.
+
+**Azure and M365 are the case where the schema does not match.** SigmaHQ's
+`azure` rules target the Azure Monitor diagnostic log (`ResultType`,
+`OperationName`, `properties.message`), while the `entra` lane carries
+Microsoft Graph records (`status.errorCode`, `activityDisplayName`). Imported
+unchanged they would load and never fire, so the lane's rules are ported by
+hand with a documented field correspondence (`rules/entra/sigma-config.yml`),
+and the rules that need Graph fields this lane has not verified are left out.
+Likewise SigmaHQ's `m365` rules use `eventSource`/`eventName`/`status`; only
+the ones whose fields are the Management Activity API's own (`Operation`,
+`Workload`, ...) are ported.
 
 ## The corpora
 
