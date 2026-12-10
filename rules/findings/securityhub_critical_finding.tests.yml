@@ -1,0 +1,54 @@
+# Events modelled on ASFF findings delivered through EventBridge, one finding per record (documented format).
+- name: a new critical inspector finding fires
+  expected: true
+  event:
+    source: findings
+    feed: securityhub
+    eb_source: aws.securityhub
+    event_time: '2026-12-10T08:05:00.000Z'
+    detail:
+      ProductName: Inspector
+      Title: CVE-2026-0000 - example-package
+      Types:
+        - 'Software and Configuration Checks/Vulnerabilities/CVE'
+      Severity:
+        Label: CRITICAL
+      RecordState: ACTIVE
+      Workflow:
+        Status: NEW
+- name: a critical finding that is already suppressed does not fire
+  expected: false
+  event:
+    source: findings
+    feed: securityhub
+    detail:
+      ProductName: Inspector
+      Severity:
+        Label: CRITICAL
+      RecordState: ACTIVE
+      Workflow:
+        Status: SUPPRESSED
+- name: a high finding does not fire
+  expected: false
+  event:
+    source: findings
+    feed: securityhub
+    detail:
+      ProductName: Inspector
+      Severity:
+        Label: HIGH
+      RecordState: ACTIVE
+      Workflow:
+        Status: NEW
+- name: a critical guardduty finding imported into securityhub does not fire
+  expected: false
+  event:
+    source: findings
+    feed: securityhub
+    detail:
+      ProductName: GuardDuty
+      Severity:
+        Label: CRITICAL
+      RecordState: ACTIVE
+      Workflow:
+        Status: NEW
