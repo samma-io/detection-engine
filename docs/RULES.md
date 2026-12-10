@@ -1,6 +1,6 @@
 # Detection rules
 
-**211 rules across 26 log sources.**
+**216 rules across 27 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -58,6 +58,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`dns`](#dns) | – | – | 2 | – | – | **2** |
 | [`entra`](#entra) | – | 5 | 16 | – | – | **21** |
 | [`falco`](#falco) | – | 1 | 2 | 1 | – | **4** |
+| [`findings`](#findings) | 1 | 4 | – | – | – | **5** |
 | [`gatekeeper`](#gatekeeper) | – | – | 1 | 1 | – | **2** |
 | [`gcp`](#gcp) | 1 | 1 | – | 1 | – | **3** |
 | [`github`](#github) | 1 | 2 | – | – | – | **3** |
@@ -76,7 +77,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`trivy`](#trivy) | – | 2 | 2 | – | – | **4** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **76** | **92** | **29** | **1** | **211** |
+| **Total** | **14** | **80** | **92** | **29** | **1** | **216** |
 
 ---
 
@@ -1685,6 +1686,100 @@ A Falco rule at priority Notice fired, such as an unexpected connection to the K
 - Operators and controllers that talk to the API server from a container.
 
 **ATT&CK** attack.discovery
+
+---
+
+## findings
+
+### 🔴 critical — GuardDuty Instance Credential Exfiltration
+
+`0d4a7c1e-62b3-4f58-9e07-5a1c3b8d2f10` · [`rules/findings/guardduty_credential_exfiltration.yml`](../rules/findings/guardduty_credential_exfiltration.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+GuardDuty found temporary credentials issued to an EC2 instance role being used from somewhere else (outside AWS, or from another AWS account). That is what a stolen instance-role credential looks like in use.
+
+**Fires when** `source` is `findings` and `feed` is `guardduty` and `detail.type` contains `InstanceCredentialExfiltration`
+
+**Likely false positives**
+
+- An instance role deliberately used from a corporate network or a partner account that GuardDuty does not know; add it to the trusted IP list.
+
+**ATT&CK** attack.credential_access, attack.t1552.005
+
+- <https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html>
+
+### 🟠 high — GuardDuty Backdoor Or Trojan Finding
+
+`b3c8e5f2-94d1-47a6-a2e8-6f7081920a32` · [`rules/findings/guardduty_backdoor_or_trojan.yml`](../rules/findings/guardduty_backdoor_or_trojan.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+GuardDuty classified an EC2 instance, container or runtime as running a backdoor or trojan: command-and-control traffic, a malicious DNS lookup from malware, or a known trojan family. The host should be treated as compromised.
+
+**Fires when** `source` is `findings` and `feed` is `guardduty` and `detail.type` starts with any of `Backdoor:`, `Trojan:`
+
+**Likely false positives**
+
+- A security testing instance running a command-and-control framework on purpose.
+
+**ATT&CK** attack.command_and_control, attack.t1071
+
+- <https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html>
+
+### 🟠 high — GuardDuty Cryptocurrency Activity
+
+`7e2b9d34-1a5c-4c6f-8b90-3d4e5f6a7b21` · [`rules/findings/guardduty_cryptocurrency_activity.yml`](../rules/findings/guardduty_cryptocurrency_activity.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+GuardDuty found an instance, container or IAM entity talking to cryptocurrency-related infrastructure (mining pools, mining domains, or Bitcoin-related IPs). Crypto-mining is the most common thing an attacker does with a compromised AWS account or host.
+
+**Fires when** `source` is `findings` and `feed` is `guardduty` and `detail.type` starts with any of `CryptoCurrency:`, `Impact:EC2/BitcoinDomainRequest`, `Impact:EC2/MaliciousDomainRequest.Reputation`
+
+**Likely false positives**
+
+- A workload that is meant to run blockchain software.
+
+**ATT&CK** attack.impact, attack.t1496
+
+- <https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html>
+
+### 🟠 high — GuardDuty S3 Exfiltration Or Destruction Finding
+
+`c4d9f603-a5e2-48b7-b3f9-708192a3b143` · [`rules/findings/guardduty_s3_exfiltration_or_impact.yml`](../rules/findings/guardduty_s3_exfiltration_or_impact.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+GuardDuty raised an S3 finding in the Exfiltration or Impact families: data pulled out of a bucket by an anomalous caller, or objects deleted or encrypted in bulk. These are the findings that mean data has already left or been destroyed.
+
+**Fires when** `source` is `findings` and `feed` is `guardduty` and `detail.type` starts with any of `Exfiltration:S3/`, `Impact:S3/`
+
+**Likely false positives**
+
+- A legitimate bulk migration or clean-up job run by a principal GuardDuty has not seen before.
+
+**ATT&CK** attack.exfiltration, attack.t1537, attack.impact
+
+- <https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-s3.html>
+
+### 🟠 high — Security Hub Critical Finding
+
+`d5eaa714-b6f3-49c8-84a0-8192a3b4c254` · [`rules/findings/securityhub_critical_finding.yml`](../rules/findings/securityhub_critical_finding.yml) · 4 tests (1 firing)
+
+> **Status: experimental.**
+
+Security Hub holds a new, active finding with CRITICAL severity from a product other than GuardDuty (Inspector, Macie, Config rules, a security standard control, or a third-party integration). GuardDuty findings are matched by their own rules on the guardduty feed, so they are left out here to avoid alerting twice.
+
+**Fires when** (`source` is `findings` and `feed` is `securityhub` and `detail.Severity.Label` is `CRITICAL` and `detail.RecordState` is `ACTIVE` and `detail.Workflow.Status` is `NEW`) **and not** `detail.ProductName` is `GuardDuty`
+
+**Likely false positives**
+
+- A control finding on a resource that is an accepted exception; suppress it in Security Hub so its workflow status leaves NEW.
+
+**ATT&CK** attack.initial_access
+
+- <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings-format.html>
 
 ---
 

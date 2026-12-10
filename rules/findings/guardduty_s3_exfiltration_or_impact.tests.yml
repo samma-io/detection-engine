@@ -1,0 +1,30 @@
+# Events modelled on GuardDuty findings delivered through EventBridge (documented format).
+- name: anomalous s3 object read fires
+  expected: true
+  event:
+    source: findings
+    feed: guardduty
+    detail:
+      type: 'Exfiltration:S3/AnomalousBehavior'
+      severity: 8
+- name: s3 impact finding fires
+  expected: true
+  event:
+    source: findings
+    feed: guardduty
+    detail:
+      type: 'Impact:S3/MaliciousIPCaller'
+- name: a discovery s3 finding does not fire
+  expected: false
+  event:
+    source: findings
+    feed: guardduty
+    detail:
+      type: 'Discovery:S3/MaliciousIPCaller'
+- name: the securityhub feed does not fire
+  expected: false
+  event:
+    source: findings
+    feed: securityhub
+    detail:
+      type: 'Exfiltration:S3/AnomalousBehavior'

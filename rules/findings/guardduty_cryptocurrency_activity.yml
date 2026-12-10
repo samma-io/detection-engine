@@ -1,0 +1,29 @@
+title: GuardDuty Cryptocurrency Activity
+id: 7e2b9d34-1a5c-4c6f-8b90-3d4e5f6a7b21
+status: experimental
+description: >
+  GuardDuty found an instance, container or IAM entity talking to
+  cryptocurrency-related infrastructure (mining pools, mining domains, or
+  Bitcoin-related IPs). Crypto-mining is the most common thing an attacker
+  does with a compromised AWS account or host.
+references:
+  - https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html
+author: samma-io
+level: high
+tags:
+  - attack.impact
+  - attack.t1496
+logsource:
+  product: findings
+  service: logs
+detection:
+  selection:
+    source: findings
+    feed: guardduty
+    detail.type|startswith:
+      - 'CryptoCurrency:'
+      - 'Impact:EC2/BitcoinDomainRequest'
+      - 'Impact:EC2/MaliciousDomainRequest.Reputation'
+  condition: selection
+falsepositives:
+  - A workload that is meant to run blockchain software.

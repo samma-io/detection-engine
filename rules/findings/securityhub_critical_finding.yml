@@ -1,0 +1,30 @@
+title: Security Hub Critical Finding
+id: d5eaa714-b6f3-49c8-84a0-8192a3b4c254
+status: experimental
+description: >
+  Security Hub holds a new, active finding with CRITICAL severity from a
+  product other than GuardDuty (Inspector, Macie, Config rules, a security
+  standard control, or a third-party integration). GuardDuty findings are
+  matched by their own rules on the guardduty feed, so they are left out here
+  to avoid alerting twice.
+references:
+  - https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings-format.html
+author: samma-io
+level: high
+tags:
+  - attack.initial_access
+logsource:
+  product: findings
+  service: logs
+detection:
+  selection:
+    source: findings
+    feed: securityhub
+    detail.Severity.Label: CRITICAL
+    detail.RecordState: ACTIVE
+    detail.Workflow.Status: NEW
+  guardduty:
+    detail.ProductName: GuardDuty
+  condition: selection and not guardduty
+falsepositives:
+  - A control finding on a resource that is an accepted exception; suppress it in Security Hub so its workflow status leaves NEW.
