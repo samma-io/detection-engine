@@ -1,0 +1,53 @@
+# Events modelled on AWS WAF log lines as Vector's waf lane writes them (documented format).
+- name: request blocked by a managed rule group fires
+  expected: true
+  event:
+    source: 'waf'
+    feed: 'logs'
+    event_time: '2026-12-09T10:01:00.000Z'
+    timestamp: 1796810460000
+    action: 'BLOCK'
+    terminatingRuleId: 'AWS-AWSManagedRulesSQLiRuleSet'
+    terminatingRuleType: 'MANAGED_RULE_GROUP'
+    webaclId: 'arn:aws:wafv2:eu-north-1:123456789012:regional/webacl/example-acl/a1b2c3d4-0000-4000-8000-000000000000'
+    httpRequest:
+      clientIp: '203.0.113.9'
+      country: 'US'
+      uri: '/search'
+      httpMethod: 'GET'
+- name: request blocked by a customer rule group fires
+  expected: true
+  event:
+    source: 'waf'
+    feed: 'logs'
+    event_time: '2026-12-09T10:01:00.000Z'
+    action: 'BLOCK'
+    terminatingRuleId: 'example-custom-group'
+    terminatingRuleType: 'GROUP'
+    httpRequest:
+      clientIp: '203.0.113.9'
+      uri: '/admin'
+- name: request blocked by a single rate-based rule does not fire
+  expected: false
+  event:
+    source: 'waf'
+    feed: 'logs'
+    event_time: '2026-12-09T10:01:00.000Z'
+    action: 'BLOCK'
+    terminatingRuleId: 'RateLimitPerIp'
+    terminatingRuleType: 'RATE_BASED'
+    httpRequest:
+      clientIp: '203.0.113.9'
+      uri: '/'
+- name: managed rule group in count mode does not fire
+  expected: false
+  event:
+    source: 'waf'
+    feed: 'logs'
+    event_time: '2026-12-09T10:01:00.000Z'
+    action: 'ALLOW'
+    terminatingRuleId: 'Default_Action'
+    terminatingRuleType: 'REGULAR'
+    httpRequest:
+      clientIp: '203.0.113.9'
+      uri: '/'

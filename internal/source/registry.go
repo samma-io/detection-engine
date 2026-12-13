@@ -86,6 +86,9 @@ var registry = map[string]Source{
 	// _partition), the same way onepassword is.
 	"cloudflare": {Name: "cloudflare", ConfigFile: "sigma-config.yml"},
 
+	// waf is AWS WAF web ACL logs: JSON lines from an aws-waf-logs-* bucket,
+	// one record per inspected request, read by Vector's waf lane.
+	"waf": {Name: "waf", ConfigFile: "sigma-config.yml"},
 	// findings is AWS GuardDuty and Security Hub findings delivered through
 	// EventBridge, feeds guardduty and securityhub, told apart by .feed.
 	"findings": {Name: "findings", ConfigFile: "sigma-config.yml"},

@@ -1,0 +1,24 @@
+title: AWS WAF Managed Rule Group Blocked Request
+id: 8c1f4d92-6a3b-4e57-b0c8-7e9d2a1f3b64
+status: experimental
+description: A request was blocked by a rule group (an AWS managed rule group such as the SQL injection, core rule set or known bad inputs sets, or one of your own). Each hit is a request that looked like an attack on the application. Level is low because internet-facing sites see these constantly; it earns its keep when it spikes or comes from one client.
+references:
+- https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html
+author: samma-io
+level: low
+tags:
+- attack.initial_access
+- attack.t1190
+logsource:
+  product: waf
+  service: logs
+detection:
+  selection:
+    source: waf
+    action: BLOCK
+    terminatingRuleType:
+    - MANAGED_RULE_GROUP
+    - GROUP
+  condition: selection
+falsepositives:
+- A managed rule that matches a legitimate payload (a false positive in the rule set); tune it with a rule action override in the web ACL.

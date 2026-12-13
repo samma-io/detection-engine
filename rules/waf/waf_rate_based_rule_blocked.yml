@@ -1,0 +1,22 @@
+title: AWS WAF Rate-Based Rule Blocked Requests
+id: 5b0e6a3c-2f4d-4c8e-9a71-3d2c1b0a9e81
+status: experimental
+description: A rate-based rule in a web ACL blocked a request, which means one client IP crossed the rule's request limit inside its window. That is a burst of traffic from one source - credential stuffing, scraping, or a flood. WAF does the counting; this fires once per blocked request, so expect a run of alerts during an event.
+references:
+- https://docs.aws.amazon.com/waf/latest/developerguide/logging-fields.html
+author: samma-io
+level: medium
+tags:
+- attack.impact
+- attack.t1498
+logsource:
+  product: waf
+  service: logs
+detection:
+  selection:
+    source: waf
+    terminatingRuleType: RATE_BASED
+    action: BLOCK
+  condition: selection
+falsepositives:
+- A legitimate client or a load test behind one NAT address that exceeds the limit.

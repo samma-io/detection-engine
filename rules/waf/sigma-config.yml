@@ -1,0 +1,33 @@
+# sigma-go Config for the waf lane.
+#
+# Records are AWS WAF web ACL logs (JSON lines, one per inspected request) as
+# Vector's waf lane writes them: the vendor record unchanged, plus source
+# ("waf"), feed ("logs"), event_time (RFC 3339, from the epoch millisecond
+# timestamp) and search_text. Only a short allowlist of request headers is kept
+# (host, user-agent, referer, content-type, x-forwarded-for, accept).
+#
+# Field names are from the AWS WAF log documentation. Fields used by the rules:
+#   action                  ALLOW, BLOCK, COUNT, CAPTCHA, CHALLENGE (final action)
+#   terminatingRuleId       the rule or rule group that decided the request
+#   terminatingRuleType     RATE_BASED, REGULAR, GROUP, MANAGED_RULE_GROUP
+#   httpRequest.clientIp, httpRequest.country, httpRequest.uri,
+#   httpRequest.httpMethod
+#   ruleGroupList           array; not addressable by these rules (arrays of
+#                           objects), so rule-group hits are matched on
+#                           terminatingRuleType instead
+#   rateBasedRuleList       array of the rate-based rules that matched
+#
+# The engine evaluates one record at a time and has no aggregation, so "a
+# burst" is detected where WAF itself already did the counting: a rate-based
+# rule that blocked the request.
+#
+# Status: experimental. Verified against the documented format, not yet against
+# a live bucket.
+title: filtered waf
+logsources:
+  waf_logs:
+    product: waf
+    service: logs
+    index: filtered-waf
+defaultindex: filtered-waf
+fieldmappings: {}

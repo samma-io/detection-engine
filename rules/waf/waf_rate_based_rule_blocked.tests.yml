@@ -1,0 +1,44 @@
+# Events modelled on AWS WAF log lines as Vector's waf lane writes them (documented format).
+- name: request blocked by a rate-based rule fires
+  expected: true
+  event:
+    source: 'waf'
+    feed: 'logs'
+    event_time: '2026-12-09T10:00:00.123Z'
+    timestamp: 1796810400123
+    action: 'BLOCK'
+    terminatingRuleId: 'RateLimitPerIp'
+    terminatingRuleType: 'RATE_BASED'
+    webaclId: 'arn:aws:wafv2:eu-north-1:123456789012:regional/webacl/example-acl/a1b2c3d4-0000-4000-8000-000000000000'
+    httpSourceName: 'ALB'
+    httpRequest:
+      clientIp: '198.51.100.24'
+      country: 'SE'
+      uri: '/login'
+      httpMethod: 'POST'
+- name: request allowed through a rate-based rule does not fire
+  expected: false
+  event:
+    source: 'waf'
+    feed: 'logs'
+    event_time: '2026-12-09T10:00:00.123Z'
+    action: 'ALLOW'
+    terminatingRuleId: 'Default_Action'
+    terminatingRuleType: 'REGULAR'
+    httpRequest:
+      clientIp: '198.51.100.24'
+      uri: '/login'
+- name: rate-based rule in count mode does not fire
+  expected: false
+  event:
+    source: 'waf'
+    feed: 'logs'
+    event_time: '2026-12-09T10:00:00.123Z'
+    action: 'ALLOW'
+    terminatingRuleType: 'REGULAR'
+    nonTerminatingMatchingRules:
+    - ruleId: 'RateLimitPerIp'
+      action: 'COUNT'
+    httpRequest:
+      clientIp: '198.51.100.24'
+      uri: '/login'
