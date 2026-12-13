@@ -1,0 +1,31 @@
+# Imported by hack/sigmaimport -- do not hand-edit without recording why.
+#   upstream:  SigmaHQ okta_policy_modified_or_deleted.yml
+#   ref:       06c6890432a01ba6112b448642308ac0e52696d9
+#   sidecar:   derived from 33 synthetic records (Okta LogEvent shape)
+#   licence:   SigmaHQ DRL-1.1
+title: Okta Policy Modified or Deleted
+id: 1667a172-ed4c-463c-9969-efd92195319a
+status: test
+description: Detects when an Okta policy is modified or deleted.
+references:
+    - https://developer.okta.com/docs/reference/api/system-log/
+    - https://developer.okta.com/docs/reference/api/event-types/
+author: Austin Songer @austinsonger
+date: 2021-09-12
+modified: 2026-04-27
+tags:
+    - attack.impact
+logsource:
+    product: okta
+    service: okta
+detection:
+    selection:
+        eventType:
+            - policy.lifecycle.update
+            - policy.lifecycle.delete
+    condition: selection
+falsepositives:
+    - Okta Policies being modified or deleted may be performed by a system administrator.
+    - Verify whether the user identity, user agent, and/or hostname should be making changes in your environment.
+    - Okta Policies modified or deleted from unfamiliar users should be investigated. If known behavior is causing false positives, it can be exempted from the rule.
+level: low

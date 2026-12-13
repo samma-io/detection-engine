@@ -1,0 +1,37 @@
+# sigma-go Config for the findings lane (AWS GuardDuty and Security Hub).
+#
+# Two feeds share this prefix, told apart by `feed`: guardduty and securityhub.
+# They share no schema (GuardDuty's own finding format versus ASFF), so every
+# rule pins `feed`.
+#
+# Record shape. Records are the EventBridge event as delivered, one finding per
+# record, plus the lane envelope: source ("findings"), feed, event_time and
+# search_text. EventBridge's own `source` ("aws.guardduty" / "aws.securityhub")
+# collides with the lane's, so it is expected under `eb_source`; no rule here
+# depends on it. The finding itself is under `detail`:
+#
+#   guardduty   detail.type       e.g. UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS
+#               detail.severity   number, 1.0 - 8.9 (high is 7.0 and up)
+#               detail.title, detail.accountId, detail.region
+#   securityhub detail is ONE ASFF finding (the event's detail.findings array
+#               is exploded to one record per finding upstream):
+#               detail.Severity.Label  INFORMATIONAL, LOW, MEDIUM, HIGH, CRITICAL
+#               detail.Workflow.Status NEW, NOTIFIED, SUPPRESSED, RESOLVED
+#               detail.RecordState     ACTIVE, ARCHIVED
+#               detail.ProductName, detail.Title, detail.Types
+#
+# Rules match GuardDuty on detail.type prefixes (finding families) rather than
+# on detail.severity, because the engine has no numeric comparison.
+#
+# Status: experimental. Field names are from the GuardDuty and ASFF
+# documentation; neither the exploded Security Hub shape nor the eb_source
+# rename has been verified against a live bucket, because the lane's Vector
+# transform and Terraform do not exist yet.
+title: filtered findings
+logsources:
+  findings_logs:
+    product: findings
+    service: logs
+    index: filtered-findings
+defaultindex: filtered-findings
+fieldmappings: {}

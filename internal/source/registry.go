@@ -57,6 +57,17 @@ var registry = map[string]Source{
 	// than by separate queues, because they share a bucket and a notification.
 	"onepassword": {Name: "onepassword", ConfigFile: "sigma-config.yml"},
 
+	// entra is Microsoft Entra ID sign-in and directory audit logs (Graph),
+	// feeds signins and audits; m365 is the Microsoft 365 unified audit log
+	// (Management Activity API), feeds azuread, exchange, sharepoint and
+	// general. Both are written by the ingester's entra and m365 sources.
+	"entra": {Name: "entra", ConfigFile: "sigma-config.yml"},
+	"m365":  {Name: "m365", ConfigFile: "sigma-config.yml"},
+
+	// okta is the Okta System Log, written by the ingester's okta source: one
+	// feed (systemlog), one LogEvent per record.
+	"okta": {Name: "okta", ConfigFile: "sigma-config.yml"},
+
 	// dns and alb were part of the aws lane until Vector gave them their own
 	// prefixes and queues. They are separate here for the same
 	// reason they are separate indexes: they carry different timestamp fields
@@ -78,6 +89,9 @@ var registry = map[string]Source{
 	// waf is AWS WAF web ACL logs: JSON lines from an aws-waf-logs-* bucket,
 	// one record per inspected request, read by Vector's waf lane.
 	"waf": {Name: "waf", ConfigFile: "sigma-config.yml"},
+	// findings is AWS GuardDuty and Security Hub findings delivered through
+	// EventBridge, feeds guardduty and securityhub, told apart by .feed.
+	"findings": {Name: "findings", ConfigFile: "sigma-config.yml"},
 
 	// k8s and scanner exist only on the NATS transport (ENGINE_TRANSPORT=nats);
 	// nothing writes them to the filtered bucket, so aws-siem creates no queue
@@ -119,6 +133,15 @@ var registry = map[string]Source{
 	// from labelled pods, one record per message on samma.logs.svc.argocd in
 	// stream SIEM_SERVICES (k8s-log-router, parse: json).
 	"argocd": {Name: "argocd", ConfigFile: "sigma-config.yml"},
+
+	// postgres is CloudNativePG instance logs (JSON, server and pgaudit lines)
+	// from labelled pods, one record per message on samma.logs.svc.postgres in
+	// stream SIEM_SERVICES (k8s-log-router, parse: json).
+	"postgres": {Name: "postgres", ConfigFile: "sigma-config.yml"},
+	// mail is mail gateway logs (postfix, dovecot, rspamd, clamav; plain text,
+	// kept as `message`) from labelled pods, one record per line on
+	// samma.logs.svc.mail in stream SIEM_SERVICES (k8s-log-router, parse: json).
+	"mail": {Name: "mail", ConfigFile: "sigma-config.yml"},
 }
 
 // Lookup resolves a source name, naming every valid one when it fails.

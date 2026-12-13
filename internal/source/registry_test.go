@@ -15,12 +15,12 @@ import (
 // engine that starts, drains its queue and matches nothing. Terraform cannot
 // check the Go side, so the contract is asserted from here. When you add a
 // lane there, add it here and to the registry in the same change.
-var detectionSources = []string{"aws", "gcp", "github", "workspace", "slack", "onepassword", "dns", "alb", "cloudflare", "waf"}
+var detectionSources = []string{"aws", "gcp", "github", "workspace", "slack", "onepassword", "okta", "entra", "m365", "dns", "alb", "cloudflare", "findings", "waf"}
 
 // natsOnlySources are lanes that exist only on the NATS transport, so the
 // Terraform lane list (which creates SQS queues) does not carry them. They
 // mirror the "Lanes on NATS" table in aws-siem docs/contracts/nats-transport.md.
-var natsOnlySources = []string{"k8s", "scanner", "wazuh", "osquery", "traefik", "keycloak", "certmanager", "falco", "trivy", "gatekeeper", "openappsec", "argocd"}
+var natsOnlySources = []string{"k8s", "scanner", "wazuh", "osquery", "traefik", "keycloak", "certmanager", "falco", "trivy", "gatekeeper", "openappsec", "argocd", "postgres", "mail"}
 
 func allSources() []string {
 	return append(append([]string{}, detectionSources...), natsOnlySources...)

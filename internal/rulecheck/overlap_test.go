@@ -45,6 +45,14 @@ var overlappingRules = map[string]string{
 		"a denied secret read is both: one says secrets were the target, the " +
 		"other that RBAC refused it. Excluding 403 from the secret rule would " +
 		"drop a credential-harvesting attempt from high to medium.",
+	"okta_admin_activity_from_proxy_query.yml+okta_user_session_start_via_anonymised_proxy.yml": "" +
+		"an Okta admin-console sign-in through an anonymising proxy is both: " +
+		"one says a session started from a proxy (high), the other that the " +
+		"request targeted an admin URI. Both are upstream SigmaHQ rules kept as written.",
+	"okta_password_in_alternateid_field.yml+signin_failure.yml": "" +
+		"a password typed into the username box is a failed sign-in: the " +
+		"upstream rule is the high-severity special case, signin_failure the " +
+		"medium general one. Same relationship as the root-account pair above.",
 }
 
 func TestRules_DoNotSemanticallyDuplicateEachOther(t *testing.T) {

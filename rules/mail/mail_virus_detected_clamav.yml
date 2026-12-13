@@ -1,0 +1,19 @@
+title: Mail Virus Detected by ClamAV
+id: 14c58d36-ce7e-4c90-afbb-8d7e3c5a6f99
+status: experimental
+description: The ClamAV daemon reported a signature match on a scanned message or attachment. Malware is being delivered to, or sent from, the gateway.
+  Message texts are from the daemons' documented log formats and unverified against a live log line.
+author: samma-io
+level: high
+tags:
+- attack.initial_access
+- attack.t1566.001
+logsource:
+  product: mail
+  service: logs
+detection:
+  selection:
+    message|re: '(instream|stream|fd)\S*: \S+ FOUND'
+  condition: selection
+falsepositives:
+- The EICAR test string used to test the scanner.

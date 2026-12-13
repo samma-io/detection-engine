@@ -1,0 +1,29 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_change_to_authentication_method.yml
+#   upstream author: AlertIQ
+# See sigma-config.yml for the field correspondence.
+title: Entra User Registered Security Info
+id: 4d78a000-ab52-4564-88a5-7ab5242b20c7
+status: experimental
+description: A user registered a new authentication method. An attacker who has a password registers their
+  own phone to keep the account.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_change_to_authentication_method.yml
+author: samma-io
+level: medium
+tags:
+- attack.persistence
+- attack.t1098.005
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    loggedByService: Authentication Methods
+    category: UserManagement
+    activityDisplayName: User registered security info
+  condition: selection
+falsepositives:
+- Onboarding and phone changes.

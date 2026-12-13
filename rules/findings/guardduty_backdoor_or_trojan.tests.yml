@@ -1,0 +1,30 @@
+# Events modelled on GuardDuty findings delivered through EventBridge (documented format).
+- name: ec2 c and c activity fires
+  expected: true
+  event:
+    source: findings
+    feed: guardduty
+    detail:
+      type: 'Backdoor:EC2/C&CActivity.B!DNS'
+      severity: 8
+- name: trojan dns request fires
+  expected: true
+  event:
+    source: findings
+    feed: guardduty
+    detail:
+      type: 'Trojan:EC2/DNSDataExfiltration'
+- name: a port probe does not fire
+  expected: false
+  event:
+    source: findings
+    feed: guardduty
+    detail:
+      type: 'Recon:EC2/PortProbeUnprotectedPort'
+- name: the securityhub feed does not fire
+  expected: false
+  event:
+    source: findings
+    feed: securityhub
+    detail:
+      type: 'Backdoor:EC2/C&CActivity.B!DNS'

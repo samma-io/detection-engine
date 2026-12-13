@@ -1,0 +1,21 @@
+title: Mail Dovecot Authentication Failed
+id: f2a36b14-ac5c-4a7e-8d9f-6b5c1a3e4d77
+status: experimental
+description: Dovecot reported a failed IMAP or POP3 login or a failed PAM or password check. A run of these from one address is password guessing against a mailbox.
+  Message texts are from the daemons' documented log formats and unverified against a live log line.
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1110
+logsource:
+  product: mail
+  service: logs
+detection:
+  selection_login:
+    message|contains: 'Aborted login (auth failed'
+  selection_pam:
+    message|contains: 'pam_authenticate() failed'
+  condition: selection_login or selection_pam
+falsepositives:
+- A user with a stale saved password in a mail client.

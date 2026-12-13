@@ -1,0 +1,53 @@
+# Hand-written, SYNTHETIC events (no live Okta org was available). The
+# importer rejected this rule because `debugContext.debugData.logOnlySecurityData`
+# was not in its sample; that is the second OR branch of the upstream rule and
+# is kept as upstream wrote it. Both branches are exercised below. Replace with
+# real records when an org is connected.
+- name: a positive behaviour on the admin console fires
+  expected: true
+  event:
+    source: okta
+    feed: systemlog
+    eventType: policy.evaluate_sign_on
+    displayMessage: Evaluation of sign-on policy
+    target:
+      - {id: 0oaexample, type: AppInstance, alternateId: unknown, displayName: Okta Admin Console}
+    debugContext:
+      debugData:
+        behaviors: "{New Geo-Location=POSITIVE, New Device=NEGATIVE}"
+
+- name: a positive logOnlySecurityData entry fires
+  expected: true
+  event:
+    source: okta
+    feed: systemlog
+    eventType: policy.evaluate_sign_on
+    target:
+      - {id: 0oaexample, type: AppInstance, alternateId: unknown, displayName: Okta Admin Console}
+    debugContext:
+      debugData:
+        logOnlySecurityData: "{Behavior_One=POSITIVE}"
+
+- name: the same behaviour on another app does not fire
+  expected: false
+  event:
+    source: okta
+    feed: systemlog
+    eventType: policy.evaluate_sign_on
+    target:
+      - {id: 0oaexample2, type: AppInstance, alternateId: unknown, displayName: Example App}
+    debugContext:
+      debugData:
+        behaviors: "{New Geo-Location=POSITIVE}"
+
+- name: no positive behaviour does not fire
+  expected: false
+  event:
+    source: okta
+    feed: systemlog
+    eventType: policy.evaluate_sign_on
+    target:
+      - {id: 0oaexample, type: AppInstance, alternateId: unknown, displayName: Okta Admin Console}
+    debugContext:
+      debugData:
+        behaviors: "{New Geo-Location=NEGATIVE}"

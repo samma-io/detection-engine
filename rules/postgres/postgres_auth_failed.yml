@@ -1,0 +1,25 @@
+title: Postgres Authentication Failed
+id: 3d0c6b2e-5a41-4f0b-9c7e-0b8e4a1d2f11
+status: experimental
+description: A client failed to authenticate to PostgreSQL (wrong password, or an authorization failure). One is a mistyped password; a burst against one role or from one address is password guessing. The engine is stateless, so counting a burst is done on the alerts, not in the rule.
+  Field names are from CloudNativePG's documented log format and unverified against a live log line.
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1110
+logsource:
+  product: postgres
+  service: logs
+detection:
+  selection:
+    logger: postgres
+    record.error_severity: FATAL
+    record.sql_state_code:
+    - 28P01
+    - 28000
+  filter_hba:
+    record.message|contains: no pg_hba.conf entry
+  condition: selection and not filter_hba
+falsepositives:
+- A client with a stale password after a rotation.

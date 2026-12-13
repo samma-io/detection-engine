@@ -1,0 +1,30 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/signin_logs/azure_mfa_interrupted.yml
+#   upstream author: AlertIQ
+# See sigma-config.yml for the field correspondence.
+title: Entra Multifactor Authentication Interrupted
+id: 5496ff55-42ec-4369-81cb-00f417029e25
+status: experimental
+description: 'A sign-in stopped at the second factor: strong authentication required (AADSTS50074) or
+  failed during the strong authentication request (AADSTS500121). A correct password followed by a failed
+  or abandoned prompt is the signature of MFA fatigue and of stolen credentials meeting a second factor.'
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_mfa_interrupted.yml
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1621
+logsource:
+  product: entra
+  service: signins
+detection:
+  selection:
+    source: entra
+    feed: signins
+    status.errorCode:
+    - 50074
+    - 500121
+  condition: selection
+falsepositives:
+- A user ignoring or fumbling a prompt.

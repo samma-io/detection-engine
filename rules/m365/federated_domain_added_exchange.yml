@@ -1,0 +1,27 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: m365/exchange/microsoft365_new_federated_domain_added_exchange.yml
+#   upstream author: Splunk Threat Research Team (original rule), @ionsor (rule)
+# See sigma-config.yml for the field correspondence.
+title: Microsoft 365 Federated Domain Added In Exchange
+id: 42127bdd-9133-474f-a6f1-97b6c08a4339
+status: experimental
+description: Add-FederatedDomain was run in Exchange Online.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/exchange/microsoft365_new_federated_domain_added_exchange.yml
+author: samma-io
+level: medium
+tags:
+- attack.persistence
+- attack.t1484.002
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    source: m365
+    feed: exchange
+    Workload: Exchange
+    Operation: Add-FederatedDomain
+  condition: selection
+falsepositives:
+- Planned federation changes.

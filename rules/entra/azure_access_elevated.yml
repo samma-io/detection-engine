@@ -1,0 +1,28 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_subscription_permissions_elevation_via_auditlogs.yml
+#   upstream author: Austin Songer
+# See sigma-config.yml for the field correspondence.
+title: Entra Global Administrator Elevated Access To Azure Resources
+id: ca9bf243-465e-494a-9e54-bf9fc239057d
+status: experimental
+description: A user elevated their access to User Access Administrator for all Azure resources in the
+  tenant. That grants control over every subscription, and legitimate use is rare.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_subscription_permissions_elevation_via_auditlogs.yml
+author: samma-io
+level: high
+tags:
+- attack.privilege_escalation
+- attack.t1548
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    category: AzureRBACRoleManagementElevateAccess
+    activityDisplayName: User has elevated their access to User Access Administrator for their Azure Resources
+  condition: selection
+falsepositives:
+- Break-glass use.

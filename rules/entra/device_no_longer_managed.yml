@@ -1,0 +1,29 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_device_no_longer_managed_or_compliant.yml
+#   upstream author: Austin Songer
+# See sigma-config.yml for the field correspondence.
+title: Entra Device No Longer Managed Or Compliant
+id: 542b9912-c01f-4e3f-89a8-014c48cdca7d
+status: experimental
+description: A device stopped being managed or compliant, which can quietly take it out of the scope of
+  Conditional Access.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_device_no_longer_managed_or_compliant.yml
+author: samma-io
+level: medium
+tags:
+- attack.defense_evasion
+- attack.t1562
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    activityDisplayName:
+    - Device no longer compliant
+    - Device no longer managed
+  condition: selection
+falsepositives:
+- Devices being retired or re-enrolled.

@@ -1,0 +1,28 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/signin_logs/azure_ad_azurehound_discovery.yml
+#   upstream author: Janantha Marasinghe
+# See sigma-config.yml for the field correspondence.
+title: Entra Discovery Using AzureHound
+id: 35b781cc-1a08-4a5a-80af-42fd7c315c6b
+status: experimental
+description: A successful sign-in whose user agent contains azurehound. AzureHound enumerates an Entra
+  tenant and its Azure resources to map attack paths; its default user agent is its name.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_ad_azurehound_discovery.yml
+author: samma-io
+level: high
+tags:
+- attack.discovery
+- attack.t1087.004
+logsource:
+  product: entra
+  service: signins
+detection:
+  selection:
+    source: entra
+    feed: signins
+    userAgent|contains: azurehound
+    status.errorCode: 0
+  condition: selection
+falsepositives:
+- Authorised red-team or BloodHound Enterprise collection.

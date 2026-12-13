@@ -1,0 +1,24 @@
+title: Entra Sign-In Failure (Invalid Password)
+id: c0e7a1d2-5b38-4a94-9f16-7d8e9f0a1b22
+status: experimental
+description: 'A sign-in failed with an invalid username or password (AADSTS50126). Entra is the front
+  door to everything federated behind it, so credential failures here are the precursor to the rest. Deliberately
+  medium: one mistyped password is not an incident, and this earns its keep by volume and correlation.'
+references:
+- https://learn.microsoft.com/entra/identity-platform/reference-error-codes
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1110
+logsource:
+  product: entra
+  service: signins
+detection:
+  selection:
+    source: entra
+    feed: signins
+    status.errorCode: 50126
+  condition: selection
+falsepositives:
+- A user mistyping a password, which is why this is not high.

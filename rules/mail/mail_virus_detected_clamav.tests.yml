@@ -1,0 +1,49 @@
+# Events modelled on mail gateway log lines after k8s-log-router (parse: json, plain line kept as message); message texts unverified against a live log line.
+- name: instream found fires
+  expected: true
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'instream(192.0.2.5@41234): Eicar-Test-Signature FOUND'
+    k8s:
+      namespace: mail
+      pod: clamav-0
+      container: clamd
+      node: node1
+- name: stream found fires
+  expected: true
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'stream: Win.Test.EICAR_HDB-1 FOUND'
+    k8s:
+      namespace: mail
+      pod: clamav-0
+      container: clamd
+      node: node1
+- name: clean scan does not fire
+  expected: false
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'instream(192.0.2.5@41234): OK'
+    k8s:
+      namespace: mail
+      pod: clamav-0
+      container: clamd
+      node: node1
+- name: database reload does not fire
+  expected: false
+  event:
+    source: 'mail'
+    feed: 'k8s'
+    event_time: '2026-12-01T10:00:00.000Z'
+    message: 'Database correctly reloaded (8700000 signatures)'
+    k8s:
+      namespace: mail
+      pod: clamav-0
+      container: clamd
+      node: node1

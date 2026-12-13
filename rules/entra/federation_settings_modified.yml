@@ -1,0 +1,27 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_federation_modified.yml
+#   upstream author: Austin Songer
+# See sigma-config.yml for the field correspondence.
+title: Entra Domain Federation Settings Modified
+id: 352a54e1-74ba-4929-9d47-8193d67aba1e
+status: experimental
+description: Federation settings on a domain were set. Pointing a domain at an attacker-controlled identity
+  provider lets them mint tokens for any user of that domain.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_federation_modified.yml
+author: samma-io
+level: medium
+tags:
+- attack.persistence
+- attack.t1484.002
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    activityDisplayName: Set federation settings on domain
+  condition: selection
+falsepositives:
+- Planned federation changes.

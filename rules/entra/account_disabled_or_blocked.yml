@@ -1,0 +1,29 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/signin_logs/azure_blocked_account_attempt.yml
+#   upstream author: Yochana Henderson
+# See sigma-config.yml for the field correspondence.
+title: Entra Sign-In To A Disabled Account
+id: 4afac85c-224a-4dd7-b1af-8da40e1c60bd
+status: experimental
+description: A sign-in was attempted against a disabled account (AADSTS50057). Merges the SigmaHQ 'Account
+  Disabled or Blocked for Sign in Attempts' and 'Login to Disabled Account' rules, which differ only in
+  how they spell the failure text.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_login_to_disabled_account.yml
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_blocked_account_attempt.yml
+author: samma-io
+level: medium
+tags:
+- attack.initial_access
+- attack.t1078
+logsource:
+  product: entra
+  service: signins
+detection:
+  selection:
+    source: entra
+    feed: signins
+    status.errorCode: 50057
+  condition: selection
+falsepositives:
+- A departed employee's devices still retrying; a user returning from leave before re-enablement.

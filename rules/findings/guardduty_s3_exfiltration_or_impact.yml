@@ -1,0 +1,29 @@
+title: GuardDuty S3 Exfiltration Or Destruction Finding
+id: c4d9f603-a5e2-48b7-b3f9-708192a3b143
+status: experimental
+description: >
+  GuardDuty raised an S3 finding in the Exfiltration or Impact families:
+  data pulled out of a bucket by an anomalous caller, or objects deleted or
+  encrypted in bulk. These are the findings that mean data has already left
+  or been destroyed.
+references:
+  - https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-s3.html
+author: samma-io
+level: high
+tags:
+  - attack.exfiltration
+  - attack.t1537
+  - attack.impact
+logsource:
+  product: findings
+  service: logs
+detection:
+  selection:
+    source: findings
+    feed: guardduty
+    detail.type|startswith:
+      - 'Exfiltration:S3/'
+      - 'Impact:S3/'
+  condition: selection
+falsepositives:
+  - A legitimate bulk migration or clean-up job run by a principal GuardDuty has not seen before.

@@ -1,0 +1,25 @@
+# sigma-go Config for the Microsoft 365 lane.
+#
+# Four feeds share this prefix, told apart by Vector's `feed`: `azuread`
+# (Audit.AzureActiveDirectory), `exchange`, `sharepoint` (SharePoint and
+# OneDrive) and `general` (Teams, Defender portal and the other workloads).
+# Records are the Office 365 Management Activity API's own PascalCase shape:
+# the common schema (`Id`, `CreationTime`, `Operation`, `Workload`,
+# `ResultStatus`, `UserId`, `ClientIP`, `ObjectId`, `RecordType`) plus the
+# workload's own fields. Every rule pins `feed`.
+#
+# SigmaHQ's m365 rules are written for a different normalisation
+# (`eventSource`, `eventName`, `status`); the ones ported here are the ones
+# whose fields are the Management API's own. The `threat_management` alert
+# rules (`eventName: 'Suspicious inbox forwarding'` and the like) are NOT
+# ported: where the alert's name sits in a SecurityComplianceAlerts record is
+# not something this lane has seen, and a rule on a guessed field loads and
+# never fires.
+title: filtered m365
+logsources:
+  m365_audit:
+    product: m365
+    service: audit
+    index: filtered-m365
+defaultindex: filtered-m365
+fieldmappings: {}

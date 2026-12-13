@@ -1,0 +1,28 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/audit_logs/azure_ad_device_registration_policy_changes.yml
+#   upstream author: Michael Epping
+# See sigma-config.yml for the field correspondence.
+title: Entra Device Registration Policy Changed
+id: 9494bff8-959f-4440-bbce-fb87a208d517
+status: experimental
+description: The device registration policy was changed. It decides who may register or join devices,
+  and a device is a way past device-based Conditional Access.
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_ad_device_registration_policy_changes.yml
+author: samma-io
+level: high
+tags:
+- attack.persistence
+- attack.t1098
+logsource:
+  product: entra
+  service: audits
+detection:
+  selection:
+    source: entra
+    feed: audits
+    category: Policy
+    activityDisplayName: Set device registration policies
+  condition: selection
+falsepositives:
+- Planned tenant configuration.

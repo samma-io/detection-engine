@@ -1,0 +1,36 @@
+# Hand-written, SYNTHETIC events shaped after the ingester's golden record
+# (internal/source/okta/golden/session_start_failure.ndjson in samma-io/ingester).
+# Replace with real records when an org is connected.
+- name: a failed sign-in fires
+  expected: true
+  event:
+    source: okta
+    feed: systemlog
+    uuid: 11111111-1111-4111-8111-111111111111
+    published: "2026-09-03T09:20:00.123Z"
+    eventType: user.session.start
+    displayMessage: User login to Okta
+    severity: INFO
+    outcome: {result: FAILURE, reason: VERIFICATION_ERROR}
+    legacyEventType: core.user_auth.login_failed
+    actor: {id: 00u1example0000000001, type: User, alternateId: example.person@example.com, displayName: Example Person}
+    client: {ipAddress: 203.0.113.10, userAgent: {os: Linux, browser: FIREFOX}}
+    actor_email: example.person@example.com
+    event_time: "2026-09-03T09:20:00Z"
+
+- name: a successful sign-in does not fire
+  expected: false
+  event:
+    source: okta
+    feed: systemlog
+    eventType: user.session.start
+    outcome: {result: SUCCESS}
+    actor: {alternateId: admin@example.com, type: User}
+
+- name: a failure of another event type does not fire
+  expected: false
+  event:
+    source: okta
+    feed: systemlog
+    eventType: user.authentication.auth_via_mfa
+    outcome: {result: FAILURE, reason: Invalid code}

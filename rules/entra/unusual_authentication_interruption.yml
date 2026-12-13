@@ -1,0 +1,30 @@
+# Ported from SigmaHQ (DRL 1.1), rewritten for this lane's field names.
+#   upstream: azure/signin_logs/azure_unusual_authentication_interruption.yml
+#   upstream author: Austin Songer
+# See sigma-config.yml for the field correspondence.
+title: Entra Unusual Authentication Interruption
+id: 8366030e-7216-476b-9927-271d79f13cf3
+status: experimental
+description: 'A sign-in was interrupted by a device or external security challenge: device authentication
+  required (AADSTS50097), device authentication failed (AADSTS50155) or an external security challenge
+  not satisfied (AADSTS50158).'
+references:
+- https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_unusual_authentication_interruption.yml
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+logsource:
+  product: entra
+  service: signins
+detection:
+  selection:
+    source: entra
+    feed: signins
+    status.errorCode:
+    - 50097
+    - 50155
+    - 50158
+  condition: selection
+falsepositives:
+- Unregistered devices; an external MFA provider timing out.

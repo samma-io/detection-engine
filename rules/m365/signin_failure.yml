@@ -1,0 +1,24 @@
+title: Microsoft 365 Sign-In Failure
+id: f1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f677
+status: experimental
+description: A failed Entra sign-in as the unified audit log records it (Operation UserLoginFailed). Same
+  event as the Entra lane's sign-in log, reached by the other route; deliberately medium for the reason
+  given there.
+references:
+- https://learn.microsoft.com/office/office-365-management-api/office-365-management-activity-api-schema
+author: samma-io
+level: medium
+tags:
+- attack.credential_access
+- attack.t1110
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    source: m365
+    feed: azuread
+    Operation: UserLoginFailed
+  condition: selection
+falsepositives:
+- A user mistyping a password.

@@ -1,0 +1,27 @@
+title: Entra Risky Sign-In Succeeded
+id: a5d9b8c1-3e47-4f62-8b10-2c6d7e8f9a01
+status: experimental
+description: A sign-in that Identity Protection marked at risk or confirmed compromised nonetheless succeeded
+  (riskState atRisk or confirmedCompromised, error code 0). The compensating controls did not stop it;
+  someone should look at the account now.
+references:
+- https://learn.microsoft.com/graph/api/resources/signin
+author: samma-io
+level: high
+tags:
+- attack.initial_access
+- attack.t1078
+logsource:
+  product: entra
+  service: signins
+detection:
+  selection:
+    source: entra
+    feed: signins
+    riskState:
+    - atRisk
+    - confirmedCompromised
+    status.errorCode: 0
+  condition: selection
+falsepositives:
+- A user who passed a risk-based MFA prompt and whose risk is not yet remediated.

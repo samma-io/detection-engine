@@ -1,6 +1,6 @@
 # Detection rules
 
-**155 rules across 22 log sources.**
+**218 rules across 28 log sources.**
 
 > Generated from the rules tree by `make docs`. Do not edit by hand —
 > `TestRules_CatalogIsUpToDate` fails if this file and the rules disagree.
@@ -56,15 +56,21 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`certmanager`](#certmanager) | – | 2 | 3 | – | – | **5** |
 | [`cloudflare`](#cloudflare) | – | 1 | 1 | – | – | **2** |
 | [`dns`](#dns) | – | – | 2 | – | – | **2** |
+| [`entra`](#entra) | – | 5 | 16 | – | – | **21** |
 | [`falco`](#falco) | – | 1 | 2 | 1 | – | **4** |
+| [`findings`](#findings) | 1 | 4 | – | – | – | **5** |
 | [`gatekeeper`](#gatekeeper) | – | – | 1 | 1 | – | **2** |
 | [`gcp`](#gcp) | 1 | 1 | – | 1 | – | **3** |
 | [`github`](#github) | 1 | 2 | – | – | – | **3** |
 | [`k8s`](#k8s) | 8 | 11 | 5 | 3 | – | **27** |
 | [`keycloak`](#keycloak) | – | 1 | 5 | 2 | – | **8** |
+| [`m365`](#m365) | – | 1 | 4 | – | – | **5** |
+| [`mail`](#mail) | – | 2 | 2 | 1 | – | **5** |
+| [`okta`](#okta) | – | 5 | 15 | 1 | 1 | **22** |
 | [`onepassword`](#onepassword) | – | 2 | 1 | – | – | **3** |
 | [`openappsec`](#openappsec) | – | 1 | 1 | – | – | **2** |
 | [`osquery`](#osquery) | – | 5 | 5 | 1 | – | **11** |
+| [`postgres`](#postgres) | – | 1 | 3 | 1 | – | **5** |
 | [`scanner`](#scanner) | – | 3 | 1 | – | – | **4** |
 | [`slack`](#slack) | – | – | 2 | – | – | **2** |
 | [`traefik`](#traefik) | – | 2 | 2 | 2 | – | **6** |
@@ -72,7 +78,7 @@ Wildcards also do not work in a value: `*` is matched literally. See
 | [`waf`](#waf) | – | – | 1 | 1 | – | **2** |
 | [`wazuh`](#wazuh) | – | 2 | 4 | 3 | – | **9** |
 | [`workspace`](#workspace) | 2 | – | – | – | – | **2** |
-| **Total** | **13** | **62** | **53** | **27** | **0** | **155** |
+| **Total** | **14** | **80** | **93** | **30** | **1** | **218** |
 
 ---
 
@@ -1232,6 +1238,390 @@ Something inside the VPC asked internal DNS for the address of a public resolver
 
 ---
 
+## entra
+
+### 🟠 high — Entra Device Registration Policy Changed
+
+`9494bff8-959f-4440-bbce-fb87a208d517` · [`rules/entra/device_registration_policy_changed.yml`](../rules/entra/device_registration_policy_changed.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+The device registration policy was changed. It decides who may register or join devices, and a device is a way past device-based Conditional Access.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `category` is `Policy` and `activityDisplayName` is `Set device registration policies`
+
+**Likely false positives**
+
+- Planned tenant configuration.
+
+**ATT&CK** attack.persistence, attack.t1098
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_ad_device_registration_policy_changes.yml>
+
+### 🟠 high — Entra Discovery Using AzureHound
+
+`35b781cc-1a08-4a5a-80af-42fd7c315c6b` · [`rules/entra/azurehound_discovery.yml`](../rules/entra/azurehound_discovery.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A successful sign-in whose user agent contains azurehound. AzureHound enumerates an Entra tenant and its Azure resources to map attack paths; its default user agent is its name.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `userAgent` contains `azurehound` and `status.errorCode` is `0`
+
+**Likely false positives**
+
+- Authorised red-team or BloodHound Enterprise collection.
+
+**ATT&CK** attack.discovery, attack.t1087.004
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_ad_azurehound_discovery.yml>
+
+### 🟠 high — Entra Global Administrator Elevated Access To Azure Resources
+
+`ca9bf243-465e-494a-9e54-bf9fc239057d` · [`rules/entra/azure_access_elevated.yml`](../rules/entra/azure_access_elevated.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A user elevated their access to User Access Administrator for all Azure resources in the tenant. That grants control over every subscription, and legitimate use is rare.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `category` is `AzureRBACRoleManagementElevateAccess` and `activityDisplayName` is `User has elevated their access to User Access Administrator for their Azure Resources`
+
+**Likely false positives**
+
+- Break-glass use.
+
+**ATT&CK** attack.privilege_escalation, attack.t1548
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_subscription_permissions_elevation_via_auditlogs.yml>
+
+### 🟠 high — Entra Risky Sign-In Succeeded
+
+`a5d9b8c1-3e47-4f62-8b10-2c6d7e8f9a01` · [`rules/entra/risky_signin_succeeded.yml`](../rules/entra/risky_signin_succeeded.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in that Identity Protection marked at risk or confirmed compromised nonetheless succeeded (riskState atRisk or confirmedCompromised, error code 0). The compensating controls did not stop it; someone should look at the account now.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `riskState` is one of `atRisk`, `confirmedCompromised` and `status.errorCode` is `0`
+
+**Likely false positives**
+
+- A user who passed a risk-based MFA prompt and whose risk is not yet remediated.
+
+**ATT&CK** attack.initial_access, attack.t1078
+
+- <https://learn.microsoft.com/graph/api/resources/signin>
+
+### 🟠 high — Entra User Risk And MFA Registration Policy Updated
+
+`d4c7758e-9417-4f2e-9109-6125d66dabef` · [`rules/entra/risk_mfa_registration_policy_updated.yml`](../rules/entra/risk_mfa_registration_policy_updated.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+The Identity Protection user-risk and MFA registration policy was updated; loosening it removes the controls that react to risky sign-ins.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `loggedByService` is `AAD Management UX` and `category` is `Policy` and `activityDisplayName` is `Update User Risk and MFA Registration Policy`
+
+**Likely false positives**
+
+- Planned tuning.
+
+**ATT&CK** attack.defense_evasion, attack.t1562
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_update_risk_and_mfa_registration_policy.yml>
+
+### 🟡 medium — Entra Account Locked Out
+
+`2b7d6fc0-71ac-4cf7-8ed1-b5788ee5257a` · [`rules/entra/account_lockout.yml`](../rules/entra/account_lockout.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in was refused because the account is locked (AADSTS50053), by Smart Lockout after repeated bad passwords. Lockout is what a password spray or brute force against one account looks like from the defender's side.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is `50053`
+
+**Likely false positives**
+
+- A user who forgot their password and kept trying.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_account_lockout.yml>
+
+### 🟡 medium — Entra Application Deleted
+
+`410d2a41-1e6d-452f-85e5-abdd8257a823` · [`rules/entra/application_deleted.yml`](../rules/entra/application_deleted.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+An application (or administrative unit) was deleted or hard-deleted.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is one of `Delete application`, `Hard Delete application`, `Delete administrative unit`
+
+**Likely false positives**
+
+- Routine app clean-up.
+
+**ATT&CK** attack.defense_evasion, attack.t1578
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_application_deleted.yml>
+
+### 🟡 medium — Entra BitLocker Key Read
+
+`a0413867-daf3-43dd-9245-734b3a787942` · [`rules/entra/bitlocker_key_read.yml`](../rules/entra/bitlocker_key_read.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A BitLocker recovery key was read from Entra. A recovery key unlocks a disk, so reads should be rare and attributable.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `category` is `KeyManagement` and `activityDisplayName` is `Read BitLocker key`
+
+**Likely false positives**
+
+- Help desk recovering a locked laptop.
+
+**ATT&CK** attack.credential_access, attack.t1552
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_ad_bitlocker_key_retrieval.yml>
+
+### 🟡 medium — Entra Device No Longer Managed Or Compliant
+
+`542b9912-c01f-4e3f-89a8-014c48cdca7d` · [`rules/entra/device_no_longer_managed.yml`](../rules/entra/device_no_longer_managed.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A device stopped being managed or compliant, which can quietly take it out of the scope of Conditional Access.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is one of `Device no longer compliant`, `Device no longer managed`
+
+**Likely false positives**
+
+- Devices being retired or re-enrolled.
+
+**ATT&CK** attack.defense_evasion, attack.t1562
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_device_no_longer_managed_or_compliant.yml>
+
+### 🟡 medium — Entra Domain Federation Settings Modified
+
+`352a54e1-74ba-4929-9d47-8193d67aba1e` · [`rules/entra/federation_settings_modified.yml`](../rules/entra/federation_settings_modified.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Federation settings on a domain were set. Pointing a domain at an attacker-controlled identity provider lets them mint tokens for any user of that domain.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is `Set federation settings on domain`
+
+**Likely false positives**
+
+- Planned federation changes.
+
+**ATT&CK** attack.persistence, attack.t1484.002
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_federation_modified.yml>
+
+### 🟡 medium — Entra Member Added To Directory Role
+
+`e2f3a4b5-6c7d-4e8f-9a0b-1c2d3e4f5a66` · [`rules/entra/role_member_added.yml`](../rules/entra/role_member_added.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A member (permanent or eligible) was added to a directory role. Role grants are the shortest route to control of a tenant. The role itself sits in targetResources, which this engine cannot match element-wise, so triage reads the role from the alert's record.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `category` is `RoleManagement` and `activityDisplayName` is one of `Add member to role`, `Add eligible member to role`
+
+**Likely false positives**
+
+- Every planned role assignment.
+
+**ATT&CK** attack.privilege_escalation, attack.t1098.003
+
+- <https://learn.microsoft.com/graph/api/resources/directoryaudit>
+
+### 🟡 medium — Entra Multifactor Authentication Interrupted
+
+`5496ff55-42ec-4369-81cb-00f417029e25` · [`rules/entra/mfa_interrupted.yml`](../rules/entra/mfa_interrupted.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in stopped at the second factor: strong authentication required (AADSTS50074) or failed during the strong authentication request (AADSTS500121). A correct password followed by a failed or abandoned prompt is the signature of MFA fatigue and of stolen credentials meeting a second factor.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is one of `50074`, `500121`
+
+**Likely false positives**
+
+- A user ignoring or fumbling a prompt.
+
+**ATT&CK** attack.credential_access, attack.t1621
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_mfa_interrupted.yml>
+
+### 🟡 medium — Entra Owner Removed From Application Or Service Principal
+
+`636e30d5-3736-42ea-96b1-e6e2f8429fd6` · [`rules/entra/app_owner_removed.yml`](../rules/entra/app_owner_removed.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+An owner was removed from an application or service principal.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is one of `Remove owner from service principal`, `Remove owner from application`
+
+**Likely false positives**
+
+- Ownership hand-over.
+
+**ATT&CK** attack.persistence, attack.t1098
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_owner_removed_from_application_or_service_principal.yml>
+
+### 🟡 medium — Entra Service Principal Created
+
+`0ddcff6d-d262-40b0-804b-80eb592de8e3` · [`rules/entra/service_principal_created.yml`](../rules/entra/service_principal_created.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A service principal was added. A new service principal is a new non-human identity, and a common persistence mechanism.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is `Add service principal`
+
+**Likely false positives**
+
+- Every enterprise application consent creates one.
+
+**ATT&CK** attack.persistence, attack.t1136.003
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_service_principal_created.yml>
+
+### 🟡 medium — Entra Service Principal Removed
+
+`448fd1ea-2116-4c62-9cde-a92d120e0f08` · [`rules/entra/service_principal_removed.yml`](../rules/entra/service_principal_removed.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A service principal was removed.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is `Remove service principal`
+
+**Likely false positives**
+
+- Application clean-up.
+
+**ATT&CK** attack.defense_evasion, attack.t1070
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_service_principal_removed.yml>
+
+### 🟡 medium — Entra Sign-In Blocked By Conditional Access
+
+`b4a6d707-9430-4f5f-af68-0337f52d5c42` · [`rules/entra/conditional_access_block.yml`](../rules/entra/conditional_access_block.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in was blocked because a Conditional Access policy was not satisfied (AADSTS53003). The control worked; the interest is who is knocking, from where. SigmaHQ rates one variant high; medium here because a block is the policy doing its job.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is `53003`
+
+**Likely false positives**
+
+- Users on an unmanaged device or outside an allowed location.
+
+**ATT&CK** attack.initial_access, attack.t1078
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_user_login_blocked_by_conditional_access.yml>
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_conditional_access_failure.yml>
+
+### 🟡 medium — Entra Sign-In Failure (Invalid Password)
+
+`c0e7a1d2-5b38-4a94-9f16-7d8e9f0a1b22` · [`rules/entra/signin_failure.yml`](../rules/entra/signin_failure.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in failed with an invalid username or password (AADSTS50126). Entra is the front door to everything federated behind it, so credential failures here are the precursor to the rest. Deliberately medium: one mistyped password is not an incident, and this earns its keep by volume and correlation.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is `50126`
+
+**Likely false positives**
+
+- A user mistyping a password, which is why this is not high.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+- <https://learn.microsoft.com/entra/identity-platform/reference-error-codes>
+
+### 🟡 medium — Entra Sign-In To A Disabled Account
+
+`4afac85c-224a-4dd7-b1af-8da40e1c60bd` · [`rules/entra/account_disabled_or_blocked.yml`](../rules/entra/account_disabled_or_blocked.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in was attempted against a disabled account (AADSTS50057). Merges the SigmaHQ 'Account Disabled or Blocked for Sign in Attempts' and 'Login to Disabled Account' rules, which differ only in how they spell the failure text.
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is `50057`
+
+**Likely false positives**
+
+- A departed employee's devices still retrying; a user returning from leave before re-enablement.
+
+**ATT&CK** attack.initial_access, attack.t1078
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_login_to_disabled_account.yml>
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_blocked_account_attempt.yml>
+
+### 🟡 medium — Entra Strong Authentication Disabled
+
+`7ea78478-a4f9-42a6-9dcd-f861816122bf` · [`rules/entra/mfa_disabled.yml`](../rules/entra/mfa_disabled.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Strong (multi-factor) authentication was disabled for a user, and it succeeded. Disabling MFA is how an attacker with a password makes the account usable.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `activityDisplayName` is `Disable Strong Authentication` and `result` is `success`
+
+**Likely false positives**
+
+- An admin resetting a user's MFA after a lost phone.
+
+**ATT&CK** attack.credential_access, attack.t1556.006
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_mfa_disabled.yml>
+
+### 🟡 medium — Entra Unusual Authentication Interruption
+
+`8366030e-7216-476b-9927-271d79f13cf3` · [`rules/entra/unusual_authentication_interruption.yml`](../rules/entra/unusual_authentication_interruption.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A sign-in was interrupted by a device or external security challenge: device authentication required (AADSTS50097), device authentication failed (AADSTS50155) or an external security challenge not satisfied (AADSTS50158).
+
+**Fires when** `source` is `entra` and `feed` is `signins` and `status.errorCode` is one of `50097`, `50155`, `50158`
+
+**Likely false positives**
+
+- Unregistered devices; an external MFA provider timing out.
+
+**ATT&CK** attack.credential_access
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/signin_logs/azure_unusual_authentication_interruption.yml>
+
+### 🟡 medium — Entra User Registered Security Info
+
+`4d78a000-ab52-4564-88a5-7ab5242b20c7` · [`rules/entra/security_info_registered.yml`](../rules/entra/security_info_registered.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A user registered a new authentication method. An attacker who has a password registers their own phone to keep the account.
+
+**Fires when** `source` is `entra` and `feed` is `audits` and `loggedByService` is `Authentication Methods` and `category` is `UserManagement` and `activityDisplayName` is `User registered security info`
+
+**Likely false positives**
+
+- Onboarding and phone changes.
+
+**ATT&CK** attack.persistence, attack.t1098.005
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/azure/audit_logs/azure_change_to_authentication_method.yml>
+
+---
+
 ## falco
 
 ### 🟠 high — Falco Critical Alert
@@ -1297,6 +1687,100 @@ A Falco rule at priority Notice fired, such as an unexpected connection to the K
 - Operators and controllers that talk to the API server from a container.
 
 **ATT&CK** attack.discovery
+
+---
+
+## findings
+
+### 🔴 critical — GuardDuty Instance Credential Exfiltration
+
+`0d4a7c1e-62b3-4f58-9e07-5a1c3b8d2f10` · [`rules/findings/guardduty_credential_exfiltration.yml`](../rules/findings/guardduty_credential_exfiltration.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+GuardDuty found temporary credentials issued to an EC2 instance role being used from somewhere else (outside AWS, or from another AWS account). That is what a stolen instance-role credential looks like in use.
+
+**Fires when** `source` is `findings` and `feed` is `guardduty` and `detail.type` contains `InstanceCredentialExfiltration`
+
+**Likely false positives**
+
+- An instance role deliberately used from a corporate network or a partner account that GuardDuty does not know; add it to the trusted IP list.
+
+**ATT&CK** attack.credential_access, attack.t1552.005
+
+- <https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-iam.html>
+
+### 🟠 high — GuardDuty Backdoor Or Trojan Finding
+
+`b3c8e5f2-94d1-47a6-a2e8-6f7081920a32` · [`rules/findings/guardduty_backdoor_or_trojan.yml`](../rules/findings/guardduty_backdoor_or_trojan.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+GuardDuty classified an EC2 instance, container or runtime as running a backdoor or trojan: command-and-control traffic, a malicious DNS lookup from malware, or a known trojan family. The host should be treated as compromised.
+
+**Fires when** `source` is `findings` and `feed` is `guardduty` and `detail.type` starts with any of `Backdoor:`, `Trojan:`
+
+**Likely false positives**
+
+- A security testing instance running a command-and-control framework on purpose.
+
+**ATT&CK** attack.command_and_control, attack.t1071
+
+- <https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-ec2.html>
+
+### 🟠 high — GuardDuty Cryptocurrency Activity
+
+`7e2b9d34-1a5c-4c6f-8b90-3d4e5f6a7b21` · [`rules/findings/guardduty_cryptocurrency_activity.yml`](../rules/findings/guardduty_cryptocurrency_activity.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+GuardDuty found an instance, container or IAM entity talking to cryptocurrency-related infrastructure (mining pools, mining domains, or Bitcoin-related IPs). Crypto-mining is the most common thing an attacker does with a compromised AWS account or host.
+
+**Fires when** `source` is `findings` and `feed` is `guardduty` and `detail.type` starts with any of `CryptoCurrency:`, `Impact:EC2/BitcoinDomainRequest`, `Impact:EC2/MaliciousDomainRequest.Reputation`
+
+**Likely false positives**
+
+- A workload that is meant to run blockchain software.
+
+**ATT&CK** attack.impact, attack.t1496
+
+- <https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-active.html>
+
+### 🟠 high — GuardDuty S3 Exfiltration Or Destruction Finding
+
+`c4d9f603-a5e2-48b7-b3f9-708192a3b143` · [`rules/findings/guardduty_s3_exfiltration_or_impact.yml`](../rules/findings/guardduty_s3_exfiltration_or_impact.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+GuardDuty raised an S3 finding in the Exfiltration or Impact families: data pulled out of a bucket by an anomalous caller, or objects deleted or encrypted in bulk. These are the findings that mean data has already left or been destroyed.
+
+**Fires when** `source` is `findings` and `feed` is `guardduty` and `detail.type` starts with any of `Exfiltration:S3/`, `Impact:S3/`
+
+**Likely false positives**
+
+- A legitimate bulk migration or clean-up job run by a principal GuardDuty has not seen before.
+
+**ATT&CK** attack.exfiltration, attack.t1537, attack.impact
+
+- <https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_finding-types-s3.html>
+
+### 🟠 high — Security Hub Critical Finding
+
+`d5eaa714-b6f3-49c8-84a0-8192a3b4c254` · [`rules/findings/securityhub_critical_finding.yml`](../rules/findings/securityhub_critical_finding.yml) · 4 tests (1 firing)
+
+> **Status: experimental.**
+
+Security Hub holds a new, active finding with CRITICAL severity from a product other than GuardDuty (Inspector, Macie, Config rules, a security standard control, or a third-party integration). GuardDuty findings are matched by their own rules on the guardduty feed, so they are left out here to avoid alerting twice.
+
+**Fires when** (`source` is `findings` and `feed` is `securityhub` and `detail.Severity.Label` is `CRITICAL` and `detail.RecordState` is `ACTIVE` and `detail.Workflow.Status` is `NEW`) **and not** `detail.ProductName` is `GuardDuty`
+
+**Likely false positives**
+
+- A control finding on a resource that is an accepted exception; suppress it in Security Hub so its workflow status leaves NEW.
+
+**ATT&CK** attack.initial_access
+
+- <https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-findings-format.html>
 
 ---
 
@@ -2069,6 +2553,611 @@ A user changed or reset their password. Expected now and then; after a run of lo
 
 ---
 
+## m365
+
+### 🟠 high — Microsoft 365 Strong Authentication Disabled
+
+`60de9b57-dc4d-48b9-a6a0-b39e0469f876` · [`rules/m365/mfa_disabled.yml`](../rules/m365/mfa_disabled.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Strong (multi-factor) authentication was disabled for a user, as the unified audit log records it.
+
+**Fires when** `source` is `m365` and `feed` is `azuread` and `Operation` contains `Disable Strong Authentication.`
+
+**Likely false positives**
+
+- An admin resetting a user's MFA.
+
+**ATT&CK** attack.credential_access, attack.t1556.006
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_disabling_mfa.yml>
+
+### 🟡 medium — Microsoft 365 Federated Domain Added
+
+`58f88172-a73d-442b-94c9-95eaed3cbb36` · [`rules/m365/federated_domain_added_azuread.yml`](../rules/m365/federated_domain_added_azuread.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A domain was added or set up in the directory. Matches Operation values containing both 'domain' and 'add' or 'new', as the SigmaHQ rule does, which is broad on purpose.
+
+**Fires when** `source` is `m365` and `feed` is `azuread` and `Operation` contains `domain`
+
+**Likely false positives**
+
+- Adding a verified domain.
+
+**ATT&CK** attack.persistence, attack.t1484.002
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_new_federated_domain_added_audit.yml>
+
+### 🟡 medium — Microsoft 365 Federated Domain Added In Exchange
+
+`42127bdd-9133-474f-a6f1-97b6c08a4339` · [`rules/m365/federated_domain_added_exchange.yml`](../rules/m365/federated_domain_added_exchange.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Add-FederatedDomain was run in Exchange Online.
+
+**Fires when** `source` is `m365` and `feed` is `exchange` and `Workload` is `Exchange` and `Operation` is `Add-FederatedDomain`
+
+**Likely false positives**
+
+- Planned federation changes.
+
+**ATT&CK** attack.persistence, attack.t1484.002
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/exchange/microsoft365_new_federated_domain_added_exchange.yml>
+
+### 🟡 medium — Microsoft 365 Sign-In Failure
+
+`f1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f677` · [`rules/m365/signin_failure.yml`](../rules/m365/signin_failure.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+A failed Entra sign-in as the unified audit log records it (Operation UserLoginFailed). Same event as the Entra lane's sign-in log, reached by the other route; deliberately medium for the reason given there.
+
+**Fires when** `source` is `m365` and `feed` is `azuread` and `Operation` is `UserLoginFailed`
+
+**Likely false positives**
+
+- A user mistyping a password.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+- <https://learn.microsoft.com/office/office-365-management-api/office-365-management-activity-api-schema>
+
+### 🟡 medium — Microsoft 365 Suspicious Email Delivered
+
+`3569aefd-e535-4391-8c18-24bd01a21eaf` · [`rules/m365/suspicious_email_delivered.yml`](../rules/m365/suspicious_email_delivered.yml) · 2 tests (1 firing)
+
+> **Status: experimental.**
+
+Defender for Office 365 threat intelligence recorded an inbound mail that was delivered rather than blocked.
+
+**Fires when** `source` is `m365` and `feed` is `general` and `Workload` is `ThreatIntelligence` and `Operation` is `TIMailData` and `Directionality` is `Inbound`
+
+**Likely false positives**
+
+- Mail later judged benign.
+
+**ATT&CK** attack.initial_access, attack.t1566
+
+- <https://github.com/SigmaHQ/sigma/blob/master/rules/cloud/m365/audit/microsoft365_suspicious_email_delivered.yml>
+
+---
+
+## mail
+
+### 🟠 high — Mail Virus Detected by ClamAV
+
+`14c58d36-ce7e-4c90-afbb-8d7e3c5a6f99` · [`rules/mail/mail_virus_detected_clamav.yml`](../rules/mail/mail_virus_detected_clamav.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+The ClamAV daemon reported a signature match on a scanned message or attachment. Malware is being delivered to, or sent from, the gateway. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` matches the regular expression `(instream|stream|fd)\S*: \S+ FOUND`
+
+**Likely false positives**
+
+- The EICAR test string used to test the scanner.
+
+**ATT&CK** attack.initial_access, attack.t1566.001
+
+### 🟠 high — Mail Virus Detected by Rspamd
+
+`25d69e47-df8f-4da1-80c0-9e8f4d6b7aa0` · [`rules/mail/mail_virus_detected_rspamd.yml`](../rules/mail/mail_virus_detected_rspamd.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+Rspamd's antivirus module reported that a message contained a virus. This is the same event as the ClamAV daemon's own line seen from the filter that rejected it; both are kept because either can be the only one shipped. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` contains `virus found`
+
+**Likely false positives**
+
+- The EICAR test string used to test the scanner.
+
+**ATT&CK** attack.initial_access, attack.t1566.001
+
+### 🟡 medium — Mail Dovecot Authentication Failed
+
+`f2a36b14-ac5c-4a7e-8d9f-6b5c1a3e4d77` · [`rules/mail/mail_dovecot_auth_failed.yml`](../rules/mail/mail_dovecot_auth_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+Dovecot reported a failed IMAP or POP3 login or a failed PAM or password check. A run of these from one address is password guessing against a mailbox. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` contains `Aborted login (auth failed` **or** `message` contains `pam_authenticate() failed`
+
+**Likely false positives**
+
+- A user with a stale saved password in a mail client.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+### 🟡 medium — Mail SASL Authentication Failed
+
+`e1f25a03-9b4b-4f6d-bc8e-5a4b0f2d3c66` · [`rules/mail/mail_sasl_auth_failed.yml`](../rules/mail/mail_sasl_auth_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+Postfix reported a failed SASL authentication on submission. A run of these from one address is password guessing against a mailbox; a valid guess lets the attacker send spam as the user. The engine is stateless, so counting the burst is done on the alerts. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` matches the regular expression `warning: .*SASL \S+ authentication failed`
+
+**Likely false positives**
+
+- A user with a stale saved password in a mail client.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+### 🔵 low — Mail Relay Access Denied
+
+`03b47c25-bd6d-4b8f-9eaa-7c6d2b4f5e88` · [`rules/mail/mail_relay_denied.yml`](../rules/mail/mail_relay_denied.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+Postfix refused to relay a message for an unauthenticated client. Scanners probe for open relays; a flood of these from many addresses is spam-bot or relay hunting. Counting distinct sources is done on the alerts. Message texts are from the daemons' documented log formats and unverified against a live log line.
+
+**Fires when** `message` contains `Relay access denied`
+
+**Likely false positives**
+
+- A misconfigured internal application relaying through the gateway without authentication.
+
+**ATT&CK** attack.initial_access, attack.t1190
+
+---
+
+## okta
+
+### 🟠 high — Okta FastPass Phishing Detection
+
+`ee39a9f7-5a79-4b0a-9815-d36b3cf28d3e` · [`rules/okta/okta_fastpass_phishing_detection.yml`](../rules/okta/okta_fastpass_phishing_detection.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when Okta FastPass prevents a known phishing site.
+
+**Fires when** `outcome.reason` is `FastPass declined phishing attempt` and `outcome.result` is `FAILURE` and `eventType` is `user.authentication.auth_via_mfa`
+
+**Likely false positives**
+
+- Unlikely
+
+**ATT&CK** attack.initial-access, attack.t1566
+
+- <https://sec.okta.com/fastpassphishingdetection>
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟠 high — Okta New Admin Console Behaviours
+
+`a0b38b70-3cb5-484b-a4eb-c4d8e7bcc0a9` · [`rules/okta/okta_new_behaviours_admin_console.yml`](../rules/okta/okta_new_behaviours_admin_console.yml) · 4 tests (2 firing)
+
+> **Status: test.**
+
+Detects when Okta identifies new activity in the Admin Console.
+
+**Fires when** (`eventType` is `policy.evaluate_sign_on` and `target.displayName` is `Okta Admin Console`) **and** (`debugContext.debugData.behaviors` contains `POSITIVE` or `debugContext.debugData.logOnlySecurityData` contains `POSITIVE`)
+
+**Likely false positives**
+
+- When an admin begins using the Admin Console and one of Okta's heuristics incorrectly identifies the behavior as being unusual.
+
+**ATT&CK** attack.privilege-escalation, attack.persistence, attack.initial-access, attack.stealth, attack.t1078.004
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection>
+
+### 🟠 high — Okta Suspicious Activity Reported by End-user
+
+`07e97cc6-aed1-43ae-9081-b3470d2367f1` · [`rules/okta/okta_suspicious_activity_enduser_report.yml`](../rules/okta/okta_suspicious_activity_enduser_report.yml) · 2 tests (1 firing)
+
+> **Status: test.**
+
+Detects when an Okta end-user reports activity by their account as being potentially suspicious.
+
+**Fires when** `eventType` is `user.account.report_suspicious_activity_by_enduser`
+
+**Likely false positives**
+
+- If an end-user incorrectly identifies normal activity as suspicious.
+
+**ATT&CK** attack.resource-development, attack.t1586.003
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://github.com/okta/workflows-templates/blob/1164f0eb71ce47c9ddc7d850e9ab87b5a2b42333/workflows/suspicious_activity_reported/readme.md>
+
+### 🟠 high — Okta User Session Start Via An Anonymising Proxy Service
+
+`bde30855-5c53-4c18-ae90-1ff79ebc9578` · [`rules/okta/okta_user_session_start_via_anonymised_proxy.yml`](../rules/okta/okta_user_session_start_via_anonymised_proxy.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an Okta user session starts where the user is behind an anonymising proxy service.
+
+**Fires when** `eventType` is `user.session.start` and `securityContext.isProxy` is `true`
+
+**Likely false positives**
+
+- If a user requires an anonymising proxy due to valid justifications.
+
+**ATT&CK** attack.defense-impairment, attack.t1685
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection>
+
+### 🟠 high — Potential Okta Password in AlternateID Field
+
+`91b76b84-8589-47aa-9605-c837583b82a9` · [`rules/okta/okta_password_in_alternateid_field.yml`](../rules/okta/okta_password_in_alternateid_field.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a user has potentially entered their password into the username field, which will cause the password to be retained in log files.
+
+**Fires when** `legacyEventType` is `core.user_auth.login_failed` **and not** `actor.alternateId` matches the regular expression `(^0oa.*|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,10})`
+
+**Likely false positives**
+
+- Unlikely
+
+**ATT&CK** attack.credential-access, attack.t1552
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://www.mitiga.io/blog/how-okta-passwords-can-be-compromised-uncovering-a-risk-to-user-data>
+- <https://help.okta.com/en-us/Content/Topics/users-groups-profiles/usgp-create-character-restriction.htm>
+
+### 🟡 medium — Okta API Token Created
+
+`19951c21-229d-4ccb-8774-b993c3ff3c5c` · [`rules/okta/okta_api_token_created.yml`](../rules/okta/okta_api_token_created.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a API token is created
+
+**Fires when** `eventType` is `system.api_token.create`
+
+**Likely false positives**
+
+- Legitimate creation of an API token by authorized users
+
+**ATT&CK** attack.persistence
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta API Token Revoked
+
+`cf1dbc6b-6205-41b4-9b88-a83980d2255b` · [`rules/okta/okta_api_token_revoked.yml`](../rules/okta/okta_api_token_revoked.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a API Token is revoked.
+
+**Fires when** `eventType` is `system.api_token.revoke`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Admin Functions Access Through Proxy
+
+`9058ca8b-f397-4fd1-a9fa-2b7aad4d6309` · [`rules/okta/okta_admin_activity_from_proxy_query.yml`](../rules/okta/okta_admin_activity_from_proxy_query.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects access to Okta admin functions through proxy.
+
+**Fires when** `debugContext.debugData.requestUri` contains `admin` and `securityContext.isProxy` is `true`
+
+**Likely false positives**
+
+- False positives are expected if administrators access these function through proxy legitimatly. Apply additional filters if necessary
+
+**ATT&CK** attack.credential-access
+
+- <https://www.beyondtrust.com/blog/entry/okta-support-unit-breach>
+- <https://dataconomy.com/2023/10/23/okta-data-breach/>
+- <https://blog.cloudflare.com/how-cloudflare-mitigated-yet-another-okta-compromise/>
+
+### 🟡 medium — Okta Admin Role Assigned to an User or Group
+
+`413d4a81-6c98-4479-9863-014785fd579c` · [`rules/okta/okta_admin_role_assigned_to_user_or_group.yml`](../rules/okta/okta_admin_role_assigned_to_user_or_group.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an the Administrator role is assigned to an user or group.
+
+**Fires when** `eventType` is one of `group.privilege.grant`, `user.account.privilege.grant`
+
+**Likely false positives**
+
+- Administrator roles could be assigned to users or group by other admin users.
+
+**ATT&CK** attack.privilege-escalation, attack.persistence, attack.t1098.003
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Admin Role Assignment Created
+
+`139bdd4b-9cd7-49ba-a2f4-744d0a8f5d8c` · [`rules/okta/okta_admin_role_assignment_created.yml`](../rules/okta/okta_admin_role_assignment_created.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a new admin role assignment is created. Which could be a sign of privilege escalation or persistence
+
+**Fires when** `eventType` is `iam.resourceset.bindings.add`
+
+**Likely false positives**
+
+- Legitimate creation of a new admin role assignment
+
+**ATT&CK** attack.persistence
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Application Modified or Deleted
+
+`7899144b-e416-4c28-b0b5-ab8f9e0a541d` · [`rules/okta/okta_application_modified_or_deleted.yml`](../rules/okta/okta_application_modified_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an application is modified or deleted.
+
+**Fires when** `eventType` is one of `application.lifecycle.update`, `application.lifecycle.delete`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Application Sign-On Policy Modified or Deleted
+
+`8f668cc4-c18e-45fe-ad00-624a981cf88a` · [`rules/okta/okta_application_sign_on_policy_modified_or_deleted.yml`](../rules/okta/okta_application_sign_on_policy_modified_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an application Sign-on Policy is modified or deleted.
+
+**Fires when** `eventType` is one of `application.policy.sign_on.update`, `application.policy.sign_on.rule.delete`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Identity Provider Created
+
+`969c7590-8c19-4797-8c1b-23155de6e7ac` · [`rules/okta/okta_identity_provider_created.yml`](../rules/okta/okta_identity_provider_created.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when a new identity provider is created for Okta.
+
+**Fires when** `eventType` is `system.idp.lifecycle.create`
+
+**Likely false positives**
+
+- When an admin creates a new, authorised identity provider.
+
+**ATT&CK** attack.privilege-escalation, attack.persistence, attack.t1098.001
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection>
+
+### 🟡 medium — Okta MFA Reset or Deactivated
+
+`50e068d7-1e6b-4054-87e5-0a592c40c7e0` · [`rules/okta/okta_mfa_reset_or_deactivated.yml`](../rules/okta/okta_mfa_reset_or_deactivated.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an attempt at deactivating or resetting MFA.
+
+**Fires when** `eventType` is one of `user.mfa.factor.deactivate`, `user.mfa.factor.reset_all`
+
+**Likely false positives**
+
+- If a MFA reset or deactivated was performed by a system administrator.
+
+**ATT&CK** attack.persistence, attack.credential-access, attack.defense-impairment, attack.t1556.006
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Network Zone Deactivated or Deleted
+
+`9f308120-69ed-4506-abde-ac6da81f4310` · [`rules/okta/okta_network_zone_deactivated_or_deleted.yml`](../rules/okta/okta_network_zone_deactivated_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an Network Zone is Deactivated or Deleted.
+
+**Fires when** `eventType` is one of `zone.deactivate`, `zone.delete`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Policy Rule Modified or Deleted
+
+`0c97c1d3-4057-45c9-b148-1de94b631931` · [`rules/okta/okta_policy_rule_modified_or_deleted.yml`](../rules/okta/okta_policy_rule_modified_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an Policy Rule is Modified or Deleted.
+
+**Fires when** `eventType` is one of `policy.rule.update`, `policy.rule.delete`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Security Threat Detected
+
+`5c82f0b9-3c6d-477f-a318-0e14a1df73e0` · [`rules/okta/okta_security_threat_detected.yml`](../rules/okta/okta_security_threat_detected.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when an security threat is detected in Okta.
+
+**Fires when** `eventType` is `security.threat.detected`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.command-and-control
+
+- <https://help.okta.com/oie/en-us/content/topics/security/threat-insight/configure-threatinsight-system-log.htm>
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Sign-In Failure
+
+`6d2f8a13-4b5e-4c70-9e81-0a1b2c3d4e5f` · [`rules/okta/signin_failure.yml`](../rules/okta/signin_failure.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+A failed sign-in to Okta (`user.session.start` with outcome FAILURE). Okta is the front door to everything federated behind it, so credential failures here are the precursor to the rest. Deliberately medium: one mistyped password is not an incident, and this earns its keep by volume and by correlation rather than alone. Unlike the SigmaHQ `Password In The AlternateId Field` rule it fires on every failed sign-in, not only on a password typed into the username box.
+
+**Fires when** `source` is `okta` and `eventType` is `user.session.start` and `outcome.result` is `FAILURE`
+
+**Likely false positives**
+
+- A user mistyping a password, which is why this is not high.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta Unauthorized Access to App
+
+`6cc2b61b-d97e-42ef-a9dd-8aa8dc951657` · [`rules/okta/okta_unauthorized_access_to_app.yml`](../rules/okta/okta_unauthorized_access_to_app.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when unauthorized access to app occurs.
+
+**Fires when** `displayMessage` is `User attempted unauthorized access to app`
+
+**Likely false positives**
+
+- User might of believe that they had access.
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🟡 medium — Okta User Account Locked Out
+
+`14701da0-4b0f-4ee6-9c95-2ffb4e73bb9a` · [`rules/okta/okta_user_account_locked_out.yml`](../rules/okta/okta_user_account_locked_out.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects when an user account is locked out.
+
+**Fires when** `displayMessage` is `Max sign in attempts exceeded`
+
+**Likely false positives**
+
+- Unknown
+
+**ATT&CK** attack.impact, attack.t1531
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### 🔵 low — Okta Policy Modified or Deleted
+
+`1667a172-ed4c-463c-9969-efd92195319a` · [`rules/okta/okta_policy_modified_or_deleted.yml`](../rules/okta/okta_policy_modified_or_deleted.yml) · 5 tests (2 firing)
+
+> **Status: test.**
+
+Detects when an Okta policy is modified or deleted.
+
+**Fires when** `eventType` is one of `policy.lifecycle.update`, `policy.lifecycle.delete`
+
+**Likely false positives**
+
+- Okta Policies being modified or deleted may be performed by a system administrator.
+- Verify whether the user identity, user agent, and/or hostname should be making changes in your environment.
+- Okta Policies modified or deleted from unfamiliar users should be investigated. If known behavior is causing false positives, it can be exempted from the rule.
+
+**ATT&CK** attack.impact
+
+- <https://developer.okta.com/docs/reference/api/system-log/>
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+### ⚪ informational — New Okta User Created
+
+`b6c718dd-8f53-4b9f-98d8-93fdca966969` · [`rules/okta/okta_user_created.yml`](../rules/okta/okta_user_created.yml) · 4 tests (1 firing)
+
+> **Status: test.**
+
+Detects new user account creation
+
+**Fires when** `eventType` is `user.lifecycle.create`
+
+**Likely false positives**
+
+- Legitimate and authorized user creation
+
+**ATT&CK** attack.credential-access
+
+- <https://developer.okta.com/docs/reference/api/event-types/>
+
+---
+
 ## onepassword
 
 ### 🟠 high — 1Password Item Revealed From An Unmanaged Client
@@ -2340,6 +3429,90 @@ A process on the host started listening on a TCP port it was not listening on be
 - Developer tools and services that pick a random port.
 
 **ATT&CK** attack.command_and_control, attack.t1571
+
+---
+
+## postgres
+
+### 🟠 high — Postgres Role Made Superuser
+
+`b4a92d70-6e18-4c3a-8f5b-2d1e7c9a0f33` · [`rules/postgres/postgres_superuser_granted.yml`](../rules/postgres/postgres_superuser_granted.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+A role was created with, or altered to have, the SUPERUSER attribute (pgaudit ROLE class). A new superuser is a path to every database and to the host through COPY PROGRAM. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** `logger` is `pgaudit` and `audit.class` is `ROLE` and `audit.command` is one of `CREATE ROLE`, `ALTER ROLE` and `audit.statement` matches the regular expression `(?i)\bSUPERUSER\b`
+
+**Likely false positives**
+
+- Planned administration by the platform team.
+
+**ATT&CK** attack.privilege_escalation, attack.t1078.003
+
+### 🟡 medium — Postgres Authentication Failed
+
+`3d0c6b2e-5a41-4f0b-9c7e-0b8e4a1d2f11` · [`rules/postgres/postgres_auth_failed.yml`](../rules/postgres/postgres_auth_failed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+A client failed to authenticate to PostgreSQL (wrong password, or an authorization failure). One is a mistyped password; a burst against one role or from one address is password guessing. The engine is stateless, so counting a burst is done on the alerts, not in the rule. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** (`logger` is `postgres` and `record.error_severity` is `FATAL` and `record.sql_state_code` is one of `28P01`, `28000`) **and not** `record.message` contains `no pg_hba.conf entry`
+
+**Likely false positives**
+
+- A client with a stale password after a rotation.
+
+**ATT&CK** attack.credential_access, attack.t1110
+
+### 🟡 medium — Postgres Connection Rejected by pg_hba
+
+`8e17f4c9-2b63-4d85-a0e1-6c3d9b7a5e22` · [`rules/postgres/postgres_connection_rejected_by_hba.yml`](../rules/postgres/postgres_connection_rejected_by_hba.yml) · 3 tests (1 firing)
+
+> **Status: experimental.**
+
+PostgreSQL refused a connection because no pg_hba.conf entry matches the client address, user and database. Something is reaching the database from a place it is not meant to, or without TLS where TLS is required. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** `logger` is `postgres` and `record.error_severity` is `FATAL` and `record.message` contains `no pg_hba.conf entry`
+
+**Likely false positives**
+
+- A new application deployed before its network or TLS settings were added.
+
+**ATT&CK** attack.initial_access, attack.t1190
+
+### 🟡 medium — Postgres DDL by a Non-Owner Role
+
+`d6e14f92-8a3a-4e5c-ab7d-4f3a9e1c2b55` · [`rules/postgres/postgres_ddl_by_non_owner.yml`](../rules/postgres/postgres_ddl_by_non_owner.yml) · 4 tests (1 firing)
+
+> **Status: experimental.**
+
+A schema-changing statement (pgaudit DDL class) was run by a role other than the cluster's owner or superuser. CloudNativePG names these app and postgres by default; an application role with DDL rights is a mistake or a stolen credential. The role list is a default and drifts with the cluster, so tune it per deployment. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** (`logger` is `pgaudit` and `audit.class` is `DDL`) **and not** `record.user_name` is one of `postgres`, `app`, `streaming_replica`
+
+**Likely false positives**
+
+- A migration job that runs under its own role.
+
+**ATT&CK** attack.persistence, attack.t1565
+
+### 🔵 low — Postgres Role or Privilege Changed
+
+`c5d03e81-7f29-4d4b-9a6c-3e2f8d0b1a44` · [`rules/postgres/postgres_role_changed.yml`](../rules/postgres/postgres_role_changed.yml) · 4 tests (2 firing)
+
+> **Status: experimental.**
+
+A role was created, altered or dropped, or privileges were granted or revoked (pgaudit ROLE class). Role changes are rare on a managed cluster; each one should be traceable to a change. A change that grants SUPERUSER is left to Postgres Role Made Superuser. Field names are from CloudNativePG's documented log format and unverified against a live log line.
+
+**Fires when** (`logger` is `pgaudit` and `audit.class` is `ROLE`) **and not** `audit.statement` matches the regular expression `(?i)\bSUPERUSER\b`
+
+**Likely false positives**
+
+- Application migrations that GRANT on new tables.
+
+**ATT&CK** attack.persistence, attack.t1098
 
 ---
 
